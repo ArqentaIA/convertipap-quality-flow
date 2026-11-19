@@ -1,3 +1,4 @@
+import { markWorkbookEdits } from "./report-edits-excel";
 // =====================================================================
 // Exportación XLSX — Reporte CONSOLIDADO
 // Estilo basado en consolidado.xlsx: bloques por máquina, encabezados
@@ -633,6 +634,7 @@ export async function exportConsolidadoXLSX(payload: ConsolidadoPayload): Promis
   void VARIABLES_PROMEDIO;
 
   // Descargar
+  await markWorkbookEdits(wb);
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

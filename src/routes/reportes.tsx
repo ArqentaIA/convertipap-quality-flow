@@ -1,3 +1,4 @@
+import { downloadStyledWorkbook } from "@/lib/report-edits-excel";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ async function descargarXLSX(
     const ws = XLSX.utils.json_to_sheet(h.rows);
     XLSX.utils.book_append_sheet(wb, ws, h.sheet.slice(0, 31));
   }
-  XLSX.writeFile(wb, `${buildFileName(nombre)}.xlsx`);
+  await downloadStyledWorkbook(wb, `${buildFileName(nombre)}.xlsx`);
 }
 
 function buildFileName(nombre: string) {

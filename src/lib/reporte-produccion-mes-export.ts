@@ -1,3 +1,4 @@
+import { markWorkbookEdits } from "./report-edits-excel";
 // =====================================================================
 // Exportación XLSX — Reporte de Producción Mensual (dinámico)
 // Conserva la estructura del formato FOR-PRO-05, generando columnas de
@@ -193,6 +194,7 @@ export async function exportReporteProduccionMesXLSX(payload: ReporteProduccionM
     e.font = { italic: true, color: { argb: "FF64748B" } };
   }
 
+  await markWorkbookEdits(wb);
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

@@ -172,3 +172,7 @@
   background-size: 32px 32px;
   background-position: -1px -1px;
 }
+
+/* Audited report cells: blue in both themes. */
+:root { --report-edited: #0070c0; --report-edited-foreground: #ffffff; }
+.edited-report-cell { background-color: var(--report-edited) !important; color: var(--report-edited-foreground) !important; }

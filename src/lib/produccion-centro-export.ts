@@ -1,3 +1,4 @@
+import { downloadStyledWorkbook } from "./report-edits-excel";
 // =====================================================================
 // Reporte de Producción — exportación a XLSX
 // Datos provenientes exclusivamente de la BD (getProduccionCentro).
@@ -302,6 +303,6 @@ export async function exportProduccionXLSX(
   wsVisual["!cols"] = [{ wch: 32 }, { wch: 30 }, { wch: 16 }, { wch: 40 }, { wch: 28 }];
   XLSX.utils.book_append_sheet(wb, wsVisual, "Análisis Visual");
 
-  XLSX.writeFile(wb, `reporte_produccion_${stamp()}.xlsx`);
+  await downloadStyledWorkbook(wb, `reporte_produccion_${stamp()}.xlsx`);
 }
 

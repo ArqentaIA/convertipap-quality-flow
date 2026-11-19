@@ -288,6 +288,13 @@
       "when": 1794270803455,
       "tag": "0040_imp_folio_sufijo_d1",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795095468982,
+      "tag": "0041_edicion_sin_limite_calidad_cortes_importadas",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@
 //
 // Reglas de negocio (validadas en base de datos):
 //  - Solo usuarios dados de alta en qc_edicion_permisos, por máquina.
-//  - Solo dentro de las 36 horas posteriores a la captura del rollo.
+//  - Sin límite en Control de Calidad; fuera de turno conserva 36 horas.
 //  - Motivo obligatorio (mínimo 10 caracteres) y bitácora completa.
 // =====================================================================
 import { createServerFn } from "@tanstack/react-start";
@@ -45,7 +45,7 @@ const editarSchema = z.object({
 export type PermisoEdicionRollo = {
   puede: boolean;
   motivo?: string;
-  expira_at?: string;
+  expira_at?: string | null;
   maquina?: string;
 };
 

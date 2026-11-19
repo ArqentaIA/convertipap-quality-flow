@@ -3,7 +3,7 @@
 //
 // Reglas:
 //  - Solo usuarios dados de alta en qc_edicion_permisos (por máquina).
-//  - La edición de datos sigue pasando por qc_editar_rollo (ventana 36 h,
+//  - La edición de datos sigue pasando por qc_editar_rollo (sin límite temporal en Calidad; fuera de turno conserva 36 h,
 //    motivo obligatorio, trazabilidad completa, un evento por guardado).
 //  - La reimpresión de etiqueta NO genera evento ni requiere motivo.
 //  - Los filtros de planta/máquina se validan en servidor: nunca se
@@ -11,6 +11,7 @@
 // =====================================================================
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { edicionVigente } from "./edicion-vigencia";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type SB = typeof import("@/integrations/supabase/client").supabase;
@@ -66,9 +67,9 @@ export type BobinaEditable = {
   estatus: string;
   folio_orden: string;
   producto: string;
-  /** true si aún está dentro de la ventana de edición de 36 h. */
+  /** true si la edición está vigente según el origen de la captura. */
   dentro_ventana: boolean;
-  expira_at: string;
+  expira_at: string | null;
 };
 
 /** Tamaño de página de la búsqueda sin filtros (ventana de 36 h). */
@@ -131,7 +132,7 @@ export const buscarBobinasEditables = createServerFn({ method: "POST" })
         let q = sb
           .from("muestras_calidad")
           .select(
-            `id, numero_rollo, capturado_at, hora_muestreo, turno,
+            `id, numero_rollo, capturado_at, hora_muestreo, fuera_de_turno, turno,
            dictamen, estatus_liberacion,
            maquinas(codigo, plantas(nombre, codigo)),
            ordenes_fabricacion(folio),
@@ -179,21 +180,19 @@ export const buscarBobinasEditables = createServerFn({ method: "POST" })
         }
       }
     } else {
-      // Sin folio ni fecha: solo bobinas dentro de la ventana autorizada de
-      // 36 h (hora de captura), en páginas de 200 (botón «Cargar más»).
-      const desdeVentana = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+      // Sin filtros: historial autorizado paginado; vigencia según origen.
+      
       const off = data.offset ?? 0;
       let q = sb
         .from("muestras_calidad")
         .select(
-          `id, numero_rollo, capturado_at, hora_muestreo, turno,
+          `id, numero_rollo, capturado_at, hora_muestreo, fuera_de_turno, turno,
            dictamen, estatus_liberacion,
            maquinas!inner(codigo, plantas(nombre, codigo)),
            ordenes_fabricacion(folio),
            productos!muestras_calidad_producto_id_fkey(nombre)`,
         )
         .in("maquinas.codigo", data.maquina ? [data.maquina] : maquinas)
-        .gte("capturado_at", desdeVentana)
         .order("capturado_at", { ascending: false })
         .order("id", { ascending: false })
         .range(off, off + PAGINA_VENTANA - 1);
@@ -243,8 +242,8 @@ export const buscarBobinasEditables = createServerFn({ method: "POST" })
           producto:
             ((m as unknown as Record<string, never>)["productos"] as { nombre?: string } | null)
               ?.nombre ?? "—",
-          dentro_ventana: ahora <= expira.getTime(),
-          expira_at: expira.toISOString(),
+          dentro_ventana: edicionVigente(cap, m.fuera_de_turno as boolean | null, ahora),
+          expira_at: m.fuera_de_turno === false ? null : expira.toISOString(),
         } satisfies BobinaEditable;
       })
       .filter((b): b is BobinaEditable => b !== null);

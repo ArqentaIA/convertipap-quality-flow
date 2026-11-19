@@ -206,9 +206,7 @@ function EdicionBobinaPage() {
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">
             Solo se muestran bobinas de tus máquinas autorizadas (
-            {permiso.maquinas.join(", ")}). La edición está disponible durante
-            las 36 horas posteriores a la captura; la impresión de etiqueta no
-            modifica datos.
+            {permiso.maquinas.join(", ")}). Control de Calidad sin límite temporal; fuera de turno conserva 36 horas.
           </p>
         </div>
 
@@ -259,7 +257,7 @@ function EdicionBobinaPage() {
                           disabled={!b.dentro_ventana}
                           title={
                             b.dentro_ventana
-                              ? `Editable hasta ${fechaHoraMX(b.expira_at)}`
+                              ? b.expira_at ? `Editable hasta ${fechaHoraMX(b.expira_at)}` : "Edición autorizada sin límite temporal"
                               : "La ventana de edición de 36 h ya venció"
                           }
                           onClick={() =>

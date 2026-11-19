@@ -1,3 +1,4 @@
+import { downloadStyledWorkbook } from "./report-edits-excel";
 // =====================================================================
 // Exportación XLSX — Reporte Mensual / Anual
 // =====================================================================
@@ -146,6 +147,6 @@ export async function exportReporteMensualXLSX(
   XLSX.utils.book_append_sheet(wb, wsVisual, "Análisis Visual");
 
   const baseName = payload.modo === "anual" ? `reporte_anual_${payload.year}` : `reporte_mensual_${payload.year}_${String(payload.month).padStart(2, "0")}`;
-  XLSX.writeFile(wb, `${buildFileName(baseName)}.xlsx`);
+  await downloadStyledWorkbook(wb, `${buildFileName(baseName)}.xlsx`);
 }
 

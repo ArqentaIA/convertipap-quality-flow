@@ -43,11 +43,15 @@ export const Route = createFileRoute("/muestra/$id")({
   }),
   component: MuestraTracePage,
   pendingComponent: LoadingCard,
-  errorComponent: NotFoundCard,
-  notFoundComponent: NotFoundCard,
+  errorComponent: TraceErrorCard,
+  notFoundComponent: TraceMissingCard,
 });
 
 const CANONICAL_HOST = "www.convertipap.site";
+
+// Distinct references keep the route splitter from removing a shared export.
+function TraceErrorCard() { return <NotFoundCard />; }
+function TraceMissingCard() { return <NotFoundCard />; }
 
 /**
  * Estatus oficial del rollo para QR (trazabilidad y SAP).

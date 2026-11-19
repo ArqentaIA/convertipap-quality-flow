@@ -1,3 +1,4 @@
+import { markWorkbookEdits } from "@/lib/report-edits-excel";
 // =====================================================================
 // Reporte Mensual de Bobinadoras (Pesaje de Cintas) — generador XLSX
 // Solo lectura. Datos provenientes de Supabase vía server function.
@@ -683,6 +684,7 @@ export async function generarReporteMensualBobinadoras(
   // ───────────────────────── Descarga ─────────────────────────
   const fileName = `Reporte_Mensual_Bobinadoras_${data.year}_${String(data.month).padStart(2, "0")}.xlsx`
     .replace(/[\\/:*?"<>|]/g, "_");
+  await markWorkbookEdits(wb);
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

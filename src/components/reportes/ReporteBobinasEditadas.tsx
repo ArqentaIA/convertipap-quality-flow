@@ -277,7 +277,7 @@ export function ReporteBobinasEditadasSection() {
                                   <td className="py-1 pr-4 text-muted-foreground">
                                     {c.valorAnterior}
                                   </td>
-                                  <td className="py-1 font-semibold">
+                                  <td className="py-1 font-semibold edited-report-cell">
                                     {c.valorNuevo}
                                   </td>
                                 </tr>

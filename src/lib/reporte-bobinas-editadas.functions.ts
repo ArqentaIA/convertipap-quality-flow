@@ -15,6 +15,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { timeMX } from "./reporte-fuera-turno.dates";
 import { fechaHoraMX, fechaCortoMX } from "./format";
+import { readAllReportPages } from "./report-query-pages";
+import { reportEditEventKey } from "./report-edit-event";
 
 type SB = typeof import("@/integrations/supabase/client").supabase;
 
@@ -130,6 +132,7 @@ export const getReporteBobinasEditadas = createServerFn({ method: "POST" })
     if (permitidas.length === 0) return base;
     if (data.maquina && !permitidas.includes(data.maquina)) return base;
 
+    const rows = await readAllReportPages((from, to) => {
     let q = sb
       .from("qc_ediciones_rollo")
       .select(
@@ -140,11 +143,11 @@ export const getReporteBobinasEditadas = createServerFn({ method: "POST" })
       .lt("created_at", win.end)
       .in("maquina_codigo", data.maquina ? [data.maquina] : permitidas)
       .order("created_at", { ascending: false })
-      .limit(2000);
+      .order("id").range(from, to);
     if (data.usuario) q = q.ilike("usuario_email", `%${data.usuario}%`);
     if (data.folio) q = q.ilike("numero_rollo", `%${data.folio}%`);
-    const { data: rows, error } = await q;
-    if (error) throw new Error(error.message);
+    return q;
+    });
 
     // Datos de producción de las bobinas (planta, fecha, turno).
     const muestraIds = [...new Set((rows ?? []).map((r) => r.muestra_id as string))];
@@ -180,9 +183,7 @@ export const getReporteBobinasEditadas = createServerFn({ method: "POST" })
       const muestra = muestraMap.get(r.muestra_id as string);
       if (data.planta && muestra?.plantaCodigo !== data.planta) continue;
       const creado = r.created_at as string;
-      const key =
-        (r.evento_id as string | null) ??
-        `legacy:${r.muestra_id}:${r.usuario_email}:${creado.slice(0, 16)}`;
+      const key = reportEditEventKey({evento_id:r.evento_id,muestra_id:r.muestra_id,usuario_email:r.usuario_email,created_at:creado});
       let ev = grupos.get(key);
       if (!ev) {
         const d = new Date(creado);

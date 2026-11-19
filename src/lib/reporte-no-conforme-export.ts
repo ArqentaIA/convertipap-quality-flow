@@ -1,3 +1,4 @@
+import { markWorkbookEdits } from "./report-edits-excel";
 // Exportador XLSX del reporte NO CONFORME.
 import type { NoConformePayload, NoConformeRow } from "./reporte-no-conforme.functions";
 import { fechaHoraMX } from "./format";
@@ -123,6 +124,7 @@ export async function exportReporteNoConformeXLSX(
   widths.forEach((w, i) => (ws.getColumn(i + 1).width = w));
   ws.views = [{ state: "frozen", ySplit: 3 }];
 
+  await markWorkbookEdits(wb);
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

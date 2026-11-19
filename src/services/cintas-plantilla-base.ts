@@ -1,3 +1,4 @@
+import { markWorkbookEdits } from "@/lib/report-edits-excel";
 // =============================================================================
 // Base común para los Reportes de Cintas basados en plantillas Excel reales.
 // Carga la plantilla .xlsx original (public/plantillas/*), captura su modelo
@@ -369,6 +370,7 @@ export function sanitizarNombreArchivo(n: string): string {
 }
 
 export async function descargarLibro(wb: Workbook, fileName: string): Promise<void> {
+  await markWorkbookEdits(wb);
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

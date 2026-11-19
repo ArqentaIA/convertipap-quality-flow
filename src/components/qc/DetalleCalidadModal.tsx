@@ -331,11 +331,11 @@ export function DetalleCalidadModal({
                 >
                   {puede ? (
                     <>
-                      Edición autorizada hasta{" "}
+                      {permiso.expira_at ? "Edición autorizada hasta " : "Edición autorizada sin límite temporal. "}
                       <strong>
-                        {permiso.expira_at ? new Date(permiso.expira_at).toLocaleString("es-MX", { timeZone: "America/Mexico_City", hour12: false }) : "—"}
+                        {permiso.expira_at ? new Date(permiso.expira_at).toLocaleString("es-MX", { timeZone: "America/Mexico_City", hour12: false }) : ""}
                       </strong>{" "}
-                      (36 h desde la captura). Todo cambio requiere motivo y queda registrado.
+                      {permiso.expira_at ? "(36 h desde la captura). " : ""}Todo cambio requiere motivo y queda registrado.
                     </>
                   ) : (
                     <>Solo consulta. {permiso.motivo}</>

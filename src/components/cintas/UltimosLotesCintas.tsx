@@ -1,3 +1,5 @@
+import { getReportEdits } from "@/lib/report-edits.functions";
+import { isEditedColumn } from "@/lib/report-edits";
 // =============================================================================
 // Últimos rollos cortados — panel inferior del módulo CORTES BOBINA.
 // Siempre visible (aun sin rollo de origen capturado) y limitado a la planta
@@ -178,6 +180,8 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
   });
 
   const lote = q.data?.lote ?? null;
+  const editsQ=useQuery({queryKey:["corte-report-edits",lote?.numero_rollo,q.data?.cintas],enabled:Boolean(lote?.numero_rollo),queryFn:()=>getReportEdits({data:{folios:lote?.numero_rollo?[lote.numero_rollo]:[],imported:false}})});
+  const marked=(id:string,header:string)=>(editsQ.data??[]).some(e=>e.cintaId===id&&isEditedColumn(e.campo,header))?" edited-report-cell":"";
   const cintas = (q.data?.cintas ?? []).filter((c) => c.estado === "registrada");
   const skusQ = useQuery({
     queryKey: ["skus-cintas", lote?.producto_codigo ?? ""],
@@ -314,7 +318,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                   </>
                 ) : (
                   <span className="text-xs text-muted-foreground">
-                    Editable hasta {permQ.data?.expira_at ? fechaCorta(permQ.data.expira_at) : "—"}
+                    {permQ.data?.expira_at ? `Editable hasta ${fechaCorta(permQ.data.expira_at)}` : "Edición autorizada sin límite temporal"}
                   </span>
                 )}
               </div>
@@ -363,12 +367,12 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                     ) : (
                       <tr key={c.id} className="border-t">
                         <td className="px-3 py-2 font-semibold">{c.posicion}</td>
-                        <td className="px-3 py-2 text-right">{n(c.peso_cinta_kg)}</td>
-                        <td className="px-3 py-2 text-right">{n(c.ancho_util, 3)} {c.ancho_util_unidad ?? "cm"}</td>
-                        <td className="px-3 py-2 text-right">{c.uniones}</td>
-                        <td className="px-3 py-2 text-xs tabular-nums text-muted-foreground">{c.sku_sap ?? "—"}</td>
-                        <td className="px-3 py-2">{c.estatus_liberacion ?? "—"}</td>
-                        <td className="px-3 py-2 text-muted-foreground">{c.observaciones ?? "—"}</td>
+                        <td className={"px-3 py-2 text-right"+marked(c.id,"Peso")}>{n(c.peso_cinta_kg)}</td>
+                        <td className={"px-3 py-2 text-right"+marked(c.id,"Ancho útil")}>{n(c.ancho_util, 3)} {c.ancho_util_unidad ?? "cm"}</td>
+                        <td className={"px-3 py-2 text-right"+marked(c.id,"Uniones")}>{c.uniones}</td>
+                        <td className={"px-3 py-2 text-xs tabular-nums text-muted-foreground"+marked(c.id,"SKU SAP")}>{c.sku_sap ?? "—"}</td>
+                        <td className={"px-3 py-2"+marked(c.id,"Estatus")}>{c.estatus_liberacion ?? "—"}</td>
+                        <td className={"px-3 py-2 text-muted-foreground"+marked(c.id,"Observaciones")}>{c.observaciones ?? "—"}</td>
                         <td className="px-3 py-2">
                           {(c.version_etiqueta ?? 1) > 1
                             ? <span className="rounded bg-destructive/15 px-1.5 py-0.5 text-[11px] font-semibold text-destructive">Ver {c.version_etiqueta}.0</span>

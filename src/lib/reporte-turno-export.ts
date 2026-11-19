@@ -1,3 +1,4 @@
+import { downloadStyledWorkbook } from "./report-edits-excel";
 // =====================================================================
 // Exportación XLSX — Reporte de Turno
 // Toda la información proviene del payload (BD productiva).
@@ -228,5 +229,5 @@ export async function exportReporteTurnoXLSX(
       }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trazaRows), "Trazabilidad");
 
-  XLSX.writeFile(wb, `${buildFileName("reporte_de_turno", ctx)}.xlsx`);
+  await downloadStyledWorkbook(wb, `${buildFileName("reporte_de_turno", ctx)}.xlsx`);
 }

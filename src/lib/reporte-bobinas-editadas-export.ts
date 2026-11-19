@@ -1,3 +1,5 @@
+import { downloadWorkbook } from "./report-edits-excel";
+import { EDITED_CELL_ARGB } from "./report-edits";
 import type { ReporteBobinasEditadas } from "./reporte-bobinas-editadas.functions";
 
 /** XLSX del reporte: hoja "Resumen" + hoja "Detalle" (una fila por campo). */
@@ -70,5 +72,10 @@ export async function exportReporteBobinasEditadas(data: ReporteBobinasEditadas)
   };
   XLSX.utils.book_append_sheet(wb, wsDet, "Detalle");
 
-  XLSX.writeFile(wb, `Bobinas_editadas_${data.periodo}.xlsx`);
+  const ExcelJS=(await import("exceljs")).default;
+  const styled=new ExcelJS.Workbook();
+  await styled.xlsx.load(XLSX.write(wb,{type:"array",bookType:"xlsx"}));
+  const sheet=styled.getWorksheet("Detalle");
+  if(sheet) for(let r=2;r<=sheet.rowCount;r++) {const c=sheet.getCell(r,13);c.fill={type:"pattern",pattern:"solid",fgColor:{argb:EDITED_CELL_ARGB}};c.font={...c.font,color:{argb:"FFFFFFFF"}};}
+  await downloadWorkbook(styled, `Bobinas_editadas_${data.periodo}.xlsx`);
 }

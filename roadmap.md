@@ -1,5 +1,10 @@
 # Roadmap
 
+## Edición sin límite y celdas auditadas
+- [x] Retirar 36 h en bobina madre de Control de Calidad, Cortes e importadas; conservar 36 h en fuera de turno, permisos, motivos y concurrencia.
+- [x] Marcar datos auditados, incluidos anteriores, en pantalla y Excel; agrupar eventos por rollo para no mezclar correcciones autorizadas en lote.
+- [x] 28 pruebas aprobadas; adgral abre edición de 5429-7 antiguo, 5282-7 fuera de turno permanece bloqueado; reporte y Excel real muestran tres campos corregidos de 5429-7. No se editaron rollos ni se publicó.
+
 ## Vigencia FOR-CAL-05 en etiquetas
 - [x] Aplicar solo a nuevos registros de Control de Calidad desde 13/11/2026 12:20:50 México; conservar FOR-CAL-04 y revisión original en anteriores y fuera de turno, sin cambiar QR, importadas, cintas ni datos operativos.
 - [x] 14 pruebas aprobadas y tres encabezados revisados en navegador con lecturas simuladas: nuevo FOR-CAL-05, anterior y fuera de turno FOR-CAL-04; tres QR presentes. Sin registros nuevos, cambios de datos ni publicación.
