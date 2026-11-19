@@ -295,6 +295,13 @@
       "when": 1795095468982,
       "tag": "0041_edicion_sin_limite_calidad_cortes_importadas",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795096539983,
+      "tag": "0042_qc_editar_rollo_static_field_updates",
+      "breakpoints": true
     }
   ]
 }
