@@ -73,3 +73,7 @@
 - [x] Ajustar solo el menú del reporte fuera de turno y descarga directa sin tabla en pantalla; Excel plano sin titulares. Descargas verificadas: diario 06/10 (3 registros TLX), mensual septiembre (211 registros); aviso ante fallo de red, menú compacto y 7 pruebas aprobadas. Sin cambiar capturas ni enviar correos.
 - [x] Edición de bobina madre (Jefe de Calidad, ventana 24 h, ambos módulos de captura): menú bajo Control de Calidad, búsqueda por folio/fecha/máquina, edición con motivo y control de concurrencia, un evento por guardado (evento_id), impresión de etiqueta sin evento. Verificado con gcalidad@: edición real guardada y revertida, reporte muestra 1 bobina / 2 eventos.
 - [x] REPORTE DE BOBINAS EDITADAS en Reportes: día/mes operativo 07:00→07:00 (inicio inclusivo, fin exclusivo), filtros planta/máquina/usuario/folio, resumen + detalle por evento, XLSX con hojas Resumen y Detalle. Solo usuarios con permiso de edición.
+
+## Tensión RH en reportes
+- [ ] Sustituir la presentación de «RH (g/m²)» por los valores reales de «Tensión RH» en los reportes de Control de Calidad y Captura fuera de turno (alcance confirmado: ambos módulos), sin convertir unidades ni modificar mediciones históricas.
+- [ ] Revisar pantalla y Excel de todos los reportes con variables de calidad; agregar pruebas y validar contra el rollo 14299-4 (Tensión RH 553 g/in en etiqueta).

@@ -5,6 +5,7 @@
 // =============================================================================
 import ExcelJS from "exceljs";
 import { fetchOperatorVisionData } from "./operator-vision.server";
+import { filtrarVariablesReporte } from "./reporte-variables";
 import { inyectarGraficasDashboard } from "./reporte-visores-charts.server";
 import {
   construirConsolidadoDiario,
@@ -175,7 +176,7 @@ export async function construirReporteVisores(
 
     // --------------------------------------------------- Hoja por máquina
     const ws = wb.addWorksheet(fila.codigo);
-    const vars = d.variables ?? [];
+    const vars = filtrarVariablesReporte(d.variables ?? []);
     // Orden cronológico: de la más antigua a la más reciente (Excel y correo).
     const muestras = [...(d.muestras ?? [])];
     const head = [

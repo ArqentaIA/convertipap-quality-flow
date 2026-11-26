@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { readAllReportPages, readReportIdChunks } from "@/lib/report-query-pages";
+import { esVariableVisibleEnReporte, filtrarClavesVariablesReporte } from "@/lib/reporte-variables";
 import { resolvePlantaScope } from "@/lib/planta-scope";
 import {
   esLiberadoOficial as _esLiberadoOficial,
@@ -273,6 +274,7 @@ export const getReportes = createServerFn({ method: "POST" })
     const ncRows: Record<string, string | number>[] = [];
     let ncIdx = 1;
     for (const med of mediciones ?? []) {
+      if (!esVariableVisibleEnReporte(med.variable_clave)) continue;
       if (med.estado !== "no_conforme" && med.estado !== "fuera_rango_critico") continue;
       const muestra = (muestras ?? []).find((s) => s.id === med.muestra_id);
       if (!muestra) continue;
@@ -307,6 +309,7 @@ export const getReportes = createServerFn({ method: "POST" })
       { mes: string; variable: string; values: number[]; fuera: number }
     >();
     for (const med of mediciones ?? []) {
+      if (!esVariableVisibleEnReporte(med.variable_clave)) continue;
       const mes = MES_ABBR[new Date(med.created_at).getMonth()];
       const key = `${mes}|${med.variable_clave}`;
       const e =
@@ -471,10 +474,7 @@ export const getReportes = createServerFn({ method: "POST" })
         }
       }
     }
-    const EXCLUDED_VAR_CLAVES = new Set(["tensionRH"]);
-    const clavesOrden = Array.from(etiquetaPorClave.keys())
-      .filter((c) => !EXCLUDED_VAR_CLAVES.has(c))
-      .sort();
+    const clavesOrden = filtrarClavesVariablesReporte(etiquetaPorClave.keys()).sort();
 
     // Variables aplicables por producto (especificación) — para distinguir "No aplica" vs "Pendiente"
     const productoIdsScope = Array.from(

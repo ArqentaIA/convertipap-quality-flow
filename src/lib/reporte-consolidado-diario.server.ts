@@ -14,6 +14,7 @@
 // No escribe en base de datos ni altera el comportamiento de T1 / T2.
 // =============================================================================
 import { readAllReportPages } from "@/lib/report-query-pages";
+import { filtrarVariablesReporte } from "@/lib/reporte-variables";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const PLANT_TZ_OFFSET_HOURS = -6;
@@ -308,10 +309,10 @@ export async function construirConsolidadoDiario(
     variables: await (async () => {
       const claves = new Set(Object.values(rollosPorMaquina).flat().flatMap((r) => r.mediciones.map((m) => m.clave)));
       const { data } = await sb.from("variables_calidad").select("clave, etiqueta, unidad, orden");
-      return [...claves].map((clave) => {
+      return filtrarVariablesReporte([...claves].map((clave) => {
         const v = (data ?? []).find((x: any) => x.clave === clave) as any;
         return { clave, etiqueta: v?.etiqueta ?? clave, unidad: v?.unidad ?? null, orden: Number(v?.orden ?? 999) };
-      }).sort((a, b) => a.orden - b.orden);
+      })).sort((a, b) => a.orden - b.orden);
     })(),
     totales: {
       rollosT1: sum((r) => r.rollosT1),

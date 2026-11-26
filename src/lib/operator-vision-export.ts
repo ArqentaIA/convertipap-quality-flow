@@ -6,6 +6,7 @@
 import ExcelJS from "exceljs";
 import type { OperatorVisionData } from "./operator-vision.functions";
 import { getEstadoOficial } from "./qc-estado-oficial";
+import { filtrarVariablesReporte } from "./reporte-variables";
 import logoConvertipap from "@/assets/logo-convertipap.png";
 
 type Muestra = OperatorVisionData["muestras"][number];
@@ -197,7 +198,7 @@ export async function exportarHistorialVisor(input: OperatorVisionExportInput): 
 
   // ------------------------------------------------- Historial del Turno
   const ws2 = wb.addWorksheet("Historial del Turno");
-  const varCols = variablesParaMostrar;
+  const varCols = filtrarVariablesReporte(variablesParaMostrar);
   const head2 = ["Hora", "Rollo", ...varCols.map((v) => (v.unidad ? `${v.etiqueta} (${v.unidad})` : v.etiqueta)), "Estado oficial", "Estado técnico", "SKU SAP"];
   ws2.columns = head2.map((_, i) => ({ width: i < 2 ? 12 : 16 }));
   headerRow(ws2, head2, 1);
