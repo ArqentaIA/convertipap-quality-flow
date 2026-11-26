@@ -1,0 +1,1 @@
+- Reports show stored Tensión RH, never legacy RH, via one shared rule; no history changes.

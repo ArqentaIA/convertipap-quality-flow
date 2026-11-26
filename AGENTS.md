@@ -32,4 +32,3 @@
 - Especificaciones con perfil por máquina (`perfil_key` + `producto_especificacion_maquinas`): el borrador hereda perfil y máquinas de su `borrador_de`, y `publicar_especificacion` solo hace obsoleta esa versión de origen; los valores del borrador los escriben Calidad autorizada/admin vía RLS solo en estado `borrador`, y el servidor falla si la actualización no afecta filas (nunca bitácora sin dato guardado).
 - Imported-cut writes authorize via one shared DB helper matching the manufacturing cut rule (capturists + Quality/admin, per plant) so both flows grant the same operators.
 
-- Reports show stored Tensión RH, never legacy RH, via one shared rule; no history changes.
