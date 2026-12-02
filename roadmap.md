@@ -77,3 +77,6 @@
 ## Tensión RH en reportes
 - [x] Sustituir la presentación de «RH (g/m²)» por los valores reales de «Tensión RH» en los reportes de Control de Calidad y Captura fuera de turno (alcance confirmado: ambos módulos), sin convertir unidades ni modificar mediciones históricas.
 - [x] Revisar reportes con variables de calidad; 9 pruebas aprobadas. Excel General y Fuera de turno descargados con usuario de prueba: solo Tensión RH (g/in), 14299-4 = 553. Correos y visor no descargados en esta revisión.
+
+- [x] Edición de posición de cintas en Cortes de Bobina: guardado conjunto, sin repetir posición en el rollo, 1–350; probado en base con reversión (rollo 14389-4). Pantalla no probada con sesión.
+- [x] Explicar al usuario el consumo de base de datos de la aplicación (imagen-706)

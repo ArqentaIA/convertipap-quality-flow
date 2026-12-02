@@ -1,5 +1,6 @@
 import { getReportEdits } from "@/lib/report-edits.functions";
 import { isEditedColumn } from "@/lib/report-edits";
+import { validarPosicionesCintas } from "@/lib/cintas-posicion";
 // =============================================================================
 // Últimos rollos cortados — panel inferior del módulo CORTES BOBINA.
 // Siempre visible (aun sin rollo de origen capturado) y limitado a la planta
