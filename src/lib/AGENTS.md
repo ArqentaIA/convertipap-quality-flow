@@ -1,1 +1,2 @@
 - Reports show stored Tensión RH, never legacy RH, via one shared rule; no history changes.
+- Tape position edits use batch RPC `pc_editar_cintas_corte_lote` (one transaction); unique position indexes forbid sequential swaps.
