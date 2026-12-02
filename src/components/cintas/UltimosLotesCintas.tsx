@@ -381,7 +381,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                             {skus.map((s) => <option key={s.clave} value={s.clave}>{s.clave}</option>)}
                           </select>
                         </td>
-                        <td className="px-2 py-1"><input aria-label={`N.º de ID SAP de la cinta ${c.posicion}`} className={`${inp} w-28 font-mono`} type="text" maxLength={ID_SAP_MAX} value={b.idSap} onChange={(e) => set("idSap", e.target.value.toUpperCase())} /></td>
+                        <td className="px-2 py-1"><input aria-label={`N.º de ID SAP de la cinta ${c.posicion}`} className={`${inp} w-32 font-mono text-xs`} type="text" maxLength={ID_SAP_MAX} value={b.idSap} onChange={(e) => set("idSap", e.target.value.toUpperCase())} /></td>
                         <td className="px-2 py-1">
                           <select className={`${inp} w-20`} value={b.estatus} onChange={(e) => set("estatus", e.target.value)}>
                             <option value="">—</option><option value="L">L</option><option value="C">C</option><option value="NC">NC</option>
