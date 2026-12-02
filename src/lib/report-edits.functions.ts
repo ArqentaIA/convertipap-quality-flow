@@ -23,7 +23,7 @@ export const getReportEdits = createServerFn({method:'POST'})
         for(const event of events) {
           if(!event.cinta_id || !ancestors.has(event.cinta_id) || !event.valores_anteriores || !event.valores_nuevos)continue;
           const a=event.valores_anteriores as Record<string,unknown>,b=event.valores_nuevos as Record<string,unknown>;
-          for(const campo of ['posicion','peso_real_kg','ancho_util','sku_sap','uniones','observaciones','estatus_liberacion']) {
+          for(const campo of ['posicion','peso_real_kg','ancho_util','sku_sap','lote_logistico_pza','uniones','observaciones','estatus_liberacion']) {
             if(JSON.stringify(a[campo]??null)!==JSON.stringify(b[campo]??null)) tapeEdits.push({folio:lotFolios.get(tape.lote_id)??'',campo,cintaId:tape.id,posicion:tape.posicion});
           }
         }

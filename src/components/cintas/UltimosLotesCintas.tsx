@@ -1,6 +1,7 @@
 import { getReportEdits } from "@/lib/report-edits.functions";
 import { isEditedColumn } from "@/lib/report-edits";
 import { validarPosicionesCintas } from "@/lib/cintas-posicion";
+import { ID_SAP_MAX, idSapCambiado, normalizarIdSap, validarIdSapEditado } from "@/lib/cintas-id-sap";
 // =============================================================================
 // Últimos rollos cortados — panel inferior del módulo CORTES BOBINA.
 // Siempre visible (aun sin rollo de origen capturado) y limitado a la planta
@@ -158,7 +159,7 @@ export function UltimosLotesCintas({ planta }: { planta: string | null }) {
 }
 
 type Borrador = {
-  pos: string; peso: string; ancho: string; sku: string; uniones: string; obs: string; estatus: "" | "L" | "C" | "NC";
+  pos: string; peso: string; ancho: string; sku: string; idSap: string; uniones: string; obs: string; estatus: "" | "L" | "C" | "NC";
 };
 
 function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose: () => void }) {
@@ -203,7 +204,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
     const b: Record<string, Borrador> = {};
     for (const c of cintas) {
       b[c.id] = {
-        pos: String(c.posicion), peso: String(c.peso_cinta_kg ?? ""), ancho: String(c.ancho_util ?? ""), sku: c.sku_sap ?? "",
+        pos: String(c.posicion), peso: String(c.peso_cinta_kg ?? ""), ancho: String(c.ancho_util ?? ""), sku: c.sku_sap ?? "", idSap: c.lote_logistico_pza ?? "",
         uniones: String(c.uniones ?? 0), obs: c.observaciones ?? "", estatus: (c.estatus_liberacion ?? "") as Borrador["estatus"],
       };
     }
@@ -214,7 +215,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
     const b = borr[c.id];
     if (!b) return false;
     return Number(b.pos) !== Number(c.posicion) || Number(b.peso) !== Number(c.peso_cinta_kg) || Number(b.ancho) !== Number(c.ancho_util)
-      || (b.sku || null) !== (c.sku_sap ?? null) || Number(b.uniones) !== Number(c.uniones)
+      || (b.sku || null) !== (c.sku_sap ?? null) || idSapCambiado(c.lote_logistico_pza, b.idSap) || Number(b.uniones) !== Number(c.uniones)
       || (b.obs.trim() || null) !== (c.observaciones ?? null) || (b.estatus || null) !== (c.estatus_liberacion ?? null);
   }
 
@@ -227,10 +228,13 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
       if (!(Number(b.peso) > 0) || !(Number(b.ancho) > 0) || !Number.isInteger(Number(b.uniones)) || Number(b.uniones) < 0) {
         toast.error(`Posición ${c.posicion}: revisa peso, ancho y uniones.`); return;
       }
+      const errId = validarIdSapEditado(c.lote_logistico_pza, b.idSap);
+      if (errId) { toast.error(`Posición ${c.posicion}: ${errId}`); return; }
     }
     const errPos = validarPosicionesCintas(cintas.map((c) => borr[c.id]?.pos ?? c.posicion));
     if (errPos) { toast.error(errPos); return; }
-    const cambiaPosicion = mod.some((c) => Number(borr[c.id].pos) !== Number(c.posicion));
+    // Posición e ID SAP se guardan juntos en una sola operación.
+    const cambiaPosicion = mod.some((c) => Number(borr[c.id].pos) !== Number(c.posicion) || idSapCambiado(c.lote_logistico_pza, borr[c.id].idSap));
     setGuardando(true);
     let ok = 0;
     try {
@@ -243,7 +247,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
             return {
               cinta_id: c.id, posicion: Number(b.pos), peso_cinta_kg: Number(b.peso), ancho_util: Number(b.ancho),
               sku_sap: b.sku || null, uniones: Number(b.uniones), observaciones: b.obs.trim() || null,
-              estatus: b.estatus || null, idempotency_key: crypto.randomUUID(),
+              estatus: b.estatus || null, id_sap: normalizarIdSap(b.idSap) || null, idempotency_key: crypto.randomUUID(),
             };
           }),
         } });
@@ -353,6 +357,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                     <th className="px-3 py-2 text-right">Ancho útil</th>
                     <th className="px-3 py-2 text-right">Uniones</th>
                     <th className="px-3 py-2 text-left">SKU SAP</th>
+                    <th className="px-3 py-2 text-left">ID SAP</th>
                     <th className="px-3 py-2 text-left">Estatus</th>
                     <th className="px-3 py-2 text-left">Observaciones</th>
                     <th className="px-3 py-2 text-left">Ver.</th>
@@ -376,6 +381,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                             {skus.map((s) => <option key={s.clave} value={s.clave}>{s.clave}</option>)}
                           </select>
                         </td>
+                        <td className="px-2 py-1"><input aria-label={`N.º de ID SAP de la cinta ${c.posicion}`} className={`${inp} w-28 font-mono`} type="text" maxLength={ID_SAP_MAX} value={b.idSap} onChange={(e) => set("idSap", e.target.value.toUpperCase())} /></td>
                         <td className="px-2 py-1">
                           <select className={`${inp} w-20`} value={b.estatus} onChange={(e) => set("estatus", e.target.value)}>
                             <option value="">—</option><option value="L">L</option><option value="C">C</option><option value="NC">NC</option>
@@ -391,6 +397,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                         <td className={"px-3 py-2 text-right"+marked(c.id,"Ancho útil")}>{n(c.ancho_util, 3)} {c.ancho_util_unidad ?? "cm"}</td>
                         <td className={"px-3 py-2 text-right"+marked(c.id,"Uniones")}>{c.uniones}</td>
                         <td className={"px-3 py-2 text-xs tabular-nums text-muted-foreground"+marked(c.id,"SKU SAP")}>{c.sku_sap ?? "—"}</td>
+                        <td className={"px-3 py-2 font-mono text-xs"+marked(c.id,"ID SAP")}>{c.lote_logistico_pza ?? "—"}</td>
                         <td className={"px-3 py-2"+marked(c.id,"Estatus")}>{c.estatus_liberacion ?? "—"}</td>
                         <td className={"px-3 py-2 text-muted-foreground"+marked(c.id,"Observaciones")}>{c.observaciones ?? "—"}</td>
                         <td className="px-3 py-2">
@@ -410,7 +417,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                     );
                   })}
                   {cintas.length === 0 && (
-                    <tr><td colSpan={9} className="px-3 py-6 text-center text-muted-foreground">Sin cintas registradas.</td></tr>
+                    <tr><td colSpan={10} className="px-3 py-6 text-center text-muted-foreground">Sin cintas registradas.</td></tr>
                   )}
                 </tbody>
               </table>

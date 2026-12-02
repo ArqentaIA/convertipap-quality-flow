@@ -1112,6 +1112,7 @@ export const editarCintasCorteLote = createServerFn({ method: "POST" })
       uniones: z.number().int().min(0),
       observaciones: z.string().max(500).nullable(),
       estatus: z.enum(["L", "C", "NC"]).nullable(),
+      id_sap: z.string().trim().max(10).nullable().optional(),
       idempotency_key: z.string().uuid(),
     })).min(1).max(350),
   }).parse(d))

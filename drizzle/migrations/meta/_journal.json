@@ -309,6 +309,13 @@
       "when": 1796240295714,
       "tag": "0043_editar_posicion_cintas_corte",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796247718696,
+      "tag": "0044_editar_id_sap_cintas_corte",
+      "breakpoints": true
     }
   ]
 }

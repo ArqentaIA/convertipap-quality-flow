@@ -15,6 +15,7 @@ const aliases: Record<string, string[]> = {
   blancuraA: ['a','blancuraa'], a: ['a','blancuraa'], blancuraB: ['b','blancurab'], b: ['b','blancurab'],
   peso_base: ['pesobase'],
   posicion: ['pos','posicion'],
+  lote_logistico_pza: ['idsap','ndeidsap','nodeidsap','lotelogisticopza'],
   peso_real_kg: ['peso','pesokg','pesorealkg','pesocintakg'],
   estatus_liberacion: ['estado','estatus','estatusliberacion','estadodictamen'],
   'pesaje_rollo:peso_neto': ['peso','pesokg','pesobobinakg','pesorollo','pesorollokg'],
