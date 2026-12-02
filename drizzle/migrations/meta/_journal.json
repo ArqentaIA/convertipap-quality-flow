@@ -302,6 +302,13 @@
       "when": 1795096539983,
       "tag": "0042_qc_editar_rollo_static_field_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796240295714,
+      "tag": "0043_editar_posicion_cintas_corte",
+      "breakpoints": true
     }
   ]
 }

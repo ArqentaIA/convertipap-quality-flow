@@ -14,6 +14,7 @@ const aliases: Record<string, string[]> = {
   blancuraR457: ['blancurar457','r457'], r457: ['blancurar457','r457'],
   blancuraA: ['a','blancuraa'], a: ['a','blancuraa'], blancuraB: ['b','blancurab'], b: ['b','blancurab'],
   peso_base: ['pesobase'],
+  posicion: ['pos','posicion'],
   peso_real_kg: ['peso','pesokg','pesorealkg','pesocintakg'],
   estatus_liberacion: ['estado','estatus','estatusliberacion','estadodictamen'],
   'pesaje_rollo:peso_neto': ['peso','pesokg','pesobobinakg','pesorollo','pesorollokg'],

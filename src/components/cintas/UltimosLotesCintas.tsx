@@ -14,7 +14,7 @@ import {
   listarUltimosLotesCintas,
   obtenerLoteYCintas,
   puedeEditarCorte,
-  editarCintaCorte,
+  editarCintaCorte, editarCintasCorteLote,
   prepararImpresion,
   listarSkuSapCintas,
   type LoteResumen,
@@ -157,13 +157,14 @@ export function UltimosLotesCintas({ planta }: { planta: string | null }) {
 }
 
 type Borrador = {
-  peso: string; ancho: string; sku: string; uniones: string; obs: string; estatus: "" | "L" | "C" | "NC";
+  pos: string; peso: string; ancho: string; sku: string; uniones: string; obs: string; estatus: "" | "L" | "C" | "NC";
 };
 
 function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose: () => void }) {
   const traer = useServerFn(obtenerLoteYCintas);
   const permisoFn = useServerFn(puedeEditarCorte);
   const editarFn = useServerFn(editarCintaCorte);
+  const editarLoteFn = useServerFn(editarCintasCorteLote);
   const prepararFn = useServerFn(prepararImpresion);
   const skusFn = useServerFn(listarSkuSapCintas);
   const qc = useQueryClient();
@@ -201,7 +202,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
     const b: Record<string, Borrador> = {};
     for (const c of cintas) {
       b[c.id] = {
-        peso: String(c.peso_cinta_kg ?? ""), ancho: String(c.ancho_util ?? ""), sku: c.sku_sap ?? "",
+        pos: String(c.posicion), peso: String(c.peso_cinta_kg ?? ""), ancho: String(c.ancho_util ?? ""), sku: c.sku_sap ?? "",
         uniones: String(c.uniones ?? 0), obs: c.observaciones ?? "", estatus: (c.estatus_liberacion ?? "") as Borrador["estatus"],
       };
     }
@@ -211,7 +212,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
   function cambiada(c: CintaRegistrada): boolean {
     const b = borr[c.id];
     if (!b) return false;
-    return Number(b.peso) !== Number(c.peso_cinta_kg) || Number(b.ancho) !== Number(c.ancho_util)
+    return Number(b.pos) !== Number(c.posicion) || Number(b.peso) !== Number(c.peso_cinta_kg) || Number(b.ancho) !== Number(c.ancho_util)
       || (b.sku || null) !== (c.sku_sap ?? null) || Number(b.uniones) !== Number(c.uniones)
       || (b.obs.trim() || null) !== (c.observaciones ?? null) || (b.estatus || null) !== (c.estatus_liberacion ?? null);
   }
@@ -226,9 +227,27 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
         toast.error(`Posición ${c.posicion}: revisa peso, ancho y uniones.`); return;
       }
     }
+    const errPos = validarPosicionesCintas(cintas.map((c) => borr[c.id]?.pos ?? c.posicion));
+    if (errPos) { toast.error(errPos); return; }
+    const cambiaPosicion = mod.some((c) => Number(borr[c.id].pos) !== Number(c.posicion));
     setGuardando(true);
     let ok = 0;
     try {
+      if (cambiaPosicion && lote) {
+        // Con cambio de posición se guarda todo junto para permitir intercambios sin duplicar posiciones.
+        await editarLoteFn({ data: {
+          lote_id: lote.id, motivo: motivo.trim(),
+          cambios: mod.map((c) => {
+            const b = borr[c.id];
+            return {
+              cinta_id: c.id, posicion: Number(b.pos), peso_cinta_kg: Number(b.peso), ancho_util: Number(b.ancho),
+              sku_sap: b.sku || null, uniones: Number(b.uniones), observaciones: b.obs.trim() || null,
+              estatus: b.estatus || null, idempotency_key: crypto.randomUUID(),
+            };
+          }),
+        } });
+        ok = mod.length;
+      } else
       for (const c of mod) {
         const b = borr[c.id];
         await editarFn({ data: {
@@ -345,7 +364,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                     const set = (k: keyof Borrador, v: string) => setBorr((p) => ({ ...p, [c.id]: { ...p[c.id], [k]: v } }));
                     return editando && b ? (
                       <tr key={c.id} className={`border-t ${cambiada(c) ? "bg-warning/10" : ""}`}>
-                        <td className="px-3 py-2 font-semibold">{c.posicion}</td>
+                        <td className="px-2 py-1"><input aria-label={`Posición de la cinta ${c.posicion}`} className={`${inp} w-16 font-semibold`} type="number" step="1" min="1" max="350" value={b.pos} onChange={(e) => set("pos", e.target.value)} /></td>
                         <td className="px-2 py-1"><input className={`${inp} w-24 text-right`} type="number" step="0.01" value={b.peso} onChange={(e) => set("peso", e.target.value)} /></td>
                         <td className="px-2 py-1"><input className={`${inp} w-20 text-right`} type="number" step="0.001" value={b.ancho} onChange={(e) => set("ancho", e.target.value)} /></td>
                         <td className="px-2 py-1"><input className={`${inp} w-16 text-right`} type="number" step="1" min="0" value={b.uniones} onChange={(e) => set("uniones", e.target.value)} /></td>
@@ -366,7 +385,7 @@ function DetalleLoteDialog({ loteId, onClose }: { loteId: string | null; onClose
                       </tr>
                     ) : (
                       <tr key={c.id} className="border-t">
-                        <td className="px-3 py-2 font-semibold">{c.posicion}</td>
+                        <td className={"px-3 py-2 font-semibold"+marked(c.id,"Pos.")}>{c.posicion}</td>
                         <td className={"px-3 py-2 text-right"+marked(c.id,"Peso")}>{n(c.peso_cinta_kg)}</td>
                         <td className={"px-3 py-2 text-right"+marked(c.id,"Ancho útil")}>{n(c.ancho_util, 3)} {c.ancho_util_unidad ?? "cm"}</td>
                         <td className={"px-3 py-2 text-right"+marked(c.id,"Uniones")}>{c.uniones}</td>

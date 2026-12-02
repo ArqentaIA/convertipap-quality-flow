@@ -2,6 +2,7 @@
 // Pesaje de Cintas — server functions (wrappers de RPC SECURITY DEFINER)
 // =============================================================================
 import { createServerFn } from "@tanstack/react-start";
+import { POSICION_CINTA_MAX, POSICION_CINTA_MIN } from "@/lib/cintas-posicion";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { readAllReportPages, readReportIdChunks } from "@/lib/report-query-pages";
@@ -1095,6 +1096,31 @@ export const puedeEditarCorte = createServerFn({ method: "POST" })
     const { data: res, error } = await context.supabase.rpc("pc_puede_editar_corte", { _lote_id: data.lote_id });
     if (error) throw new Error(error.message);
     return res as unknown as { puede: boolean; motivo?: string; expira_at?: string; maquina?: string };
+  });
+
+export const editarCintasCorteLote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    lote_id: z.string().uuid(),
+    motivo: z.string().trim().min(10).max(500),
+    cambios: z.array(z.object({
+      cinta_id: z.string().uuid(),
+      posicion: z.number().int().min(POSICION_CINTA_MIN).max(POSICION_CINTA_MAX),
+      peso_cinta_kg: z.number().positive(),
+      ancho_util: z.number().positive(),
+      sku_sap: z.string().max(40).nullable(),
+      uniones: z.number().int().min(0),
+      observaciones: z.string().max(500).nullable(),
+      estatus: z.enum(["L", "C", "NC"]).nullable(),
+      idempotency_key: z.string().uuid(),
+    })).min(1).max(350),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: res, error } = await context.supabase.rpc("pc_editar_cintas_corte_lote", {
+      _lote_id: data.lote_id, _cambios: data.cambios, _motivo: data.motivo,
+    });
+    if (error) throw new Error(error.message);
+    return res as unknown as { cantidad?: number; idempotent?: boolean };
   });
 
 export const editarCintaCorte = createServerFn({ method: "POST" })

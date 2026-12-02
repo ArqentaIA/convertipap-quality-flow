@@ -21,17 +21,18 @@ export type Database = {
           eliminado_por: string | null
           id: string
           motivo_eliminacion: string
-          payload: Json
+          payload: NonNullable<Json>
           registro_id: string
           tabla_origen: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           eliminado_at?: string
           eliminado_por?: string | null
           id?: string
           motivo_eliminacion: string
-          payload: Json
+          payload: NonNullable<Json>
           registro_id: string
           tabla_origen: string
         }
@@ -41,7 +42,7 @@ export type Database = {
           eliminado_por?: string | null
           id?: string
           motivo_eliminacion?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           registro_id?: string
           tabla_origen?: string
         }
@@ -59,6 +60,7 @@ export type Database = {
           numero_rollo: string | null
           respaldado_at: string
         }
+        ComputedFields: never
         Insert: {
           autorizado_por?: string | null
           capturado_at?: string | null
@@ -93,6 +95,7 @@ export type Database = {
           numero_rollo_nuevo: string
           operador: string | null
         }
+        ComputedFields: never
         Insert: {
           capturado_at?: string | null
           created_at?: string
@@ -125,6 +128,7 @@ export type Database = {
           motivo_excepcion: string
           numero_rollo: string | null
         }
+        ComputedFields: never
         Insert: {
           autorizado_por?: string | null
           capturado_at?: string | null
@@ -167,6 +171,7 @@ export type Database = {
           secuencia_captura: number | null
           turno: string | null
         }
+        ComputedFields: never
         Insert: {
           capturado_at?: string | null
           estatus_revision?: string
@@ -229,6 +234,7 @@ export type Database = {
           tipo_ajuste: Database["public"]["Enums"]["qc_tipo_ajuste"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accion_realizada?: string | null
           ajustado_at?: string | null
@@ -370,6 +376,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           ceo_report_destinatarios?: string
           ceo_report_enabled?: boolean
@@ -444,6 +451,7 @@ export type Database = {
           usuario_email: string | null
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           datos_anteriores?: Json | null
           datos_nuevos?: Json | null
@@ -510,6 +518,7 @@ export type Database = {
           status: string
           updated_products: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           conflicts?: number
@@ -558,6 +567,7 @@ export type Database = {
           planta_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           actualizado_por?: string | null
@@ -604,6 +614,7 @@ export type Database = {
           producto_codigo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           actualizado_por?: string | null
@@ -643,6 +654,7 @@ export type Database = {
           valores_anteriores: Json | null
           valores_nuevos: Json | null
         }
+        ComputedFields: never
         Insert: {
           accion: string
           created_at?: string
@@ -671,6 +683,7 @@ export type Database = {
           updated_at: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           nombre: string
           updated_at?: string
@@ -694,6 +707,7 @@ export type Database = {
           maquina_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           creado_por?: string | null
@@ -735,6 +749,7 @@ export type Database = {
           orden: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           codigo: string
@@ -786,8 +801,9 @@ export type Database = {
           sku: string | null
           sku_referencia: string | null
           turno: string | null
-          valores: Json
+          valores: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           analista?: string | null
           capturado_at?: string | null
@@ -796,7 +812,7 @@ export type Database = {
           estado: string
           estado_original?: string | null
           fecha: string
-          folio?: string | null
+          folio?: never
           folio_original?: string | null
           folio_sufijo?: string
           fuente_fila?: number | null
@@ -816,7 +832,7 @@ export type Database = {
           sku?: string | null
           sku_referencia?: string | null
           turno?: string | null
-          valores?: Json
+          valores?: NonNullable<Json>
         }
         Update: {
           analista?: string | null
@@ -826,7 +842,7 @@ export type Database = {
           estado?: string
           estado_original?: string | null
           fecha?: string
-          folio?: string | null
+          folio?: never
           folio_original?: string | null
           folio_sufijo?: string
           fuente_fila?: number | null
@@ -846,7 +862,7 @@ export type Database = {
           sku?: string | null
           sku_referencia?: string | null
           turno?: string | null
-          valores?: Json
+          valores?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -870,6 +886,7 @@ export type Database = {
           id: boolean
           siguiente: number
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           siguiente?: number
@@ -891,6 +908,7 @@ export type Database = {
           motivo: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           accion: string
           antes?: Json | null
@@ -929,6 +947,7 @@ export type Database = {
           revision: number
           sku_referencia: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           created_at?: string
@@ -952,6 +971,7 @@ export type Database = {
           id: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           creado_por?: string | null
           created_at?: string
@@ -970,7 +990,7 @@ export type Database = {
         Row: {
           cantidad_etiquetas: number
           cinta_id: string | null
-          datos_impresion_snapshot: Json
+          datos_impresion_snapshot: NonNullable<Json>
           folio_impresion: string
           id: string
           impreso_en: string
@@ -984,10 +1004,11 @@ export type Database = {
           total_uniones_cintas: number | null
           version_etiqueta: number | null
         }
+        ComputedFields: never
         Insert: {
           cantidad_etiquetas: number
           cinta_id?: string | null
-          datos_impresion_snapshot: Json
+          datos_impresion_snapshot: NonNullable<Json>
           folio_impresion: string
           id?: string
           impreso_en?: string
@@ -1004,7 +1025,7 @@ export type Database = {
         Update: {
           cantidad_etiquetas?: number
           cinta_id?: string | null
-          datos_impresion_snapshot?: Json
+          datos_impresion_snapshot?: NonNullable<Json>
           folio_impresion?: string
           id?: string
           impreso_en?: string
@@ -1042,6 +1063,7 @@ export type Database = {
           maquina_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_code: string
           created_at?: string
@@ -1074,6 +1096,7 @@ export type Database = {
           ultimo_cambio: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_por?: string | null
           estado?: Database["public"]["Enums"]["maquina_estado"]
@@ -1128,6 +1151,7 @@ export type Database = {
           planta_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_code?: string | null
           activo?: boolean
@@ -1175,6 +1199,7 @@ export type Database = {
           variable_clave: string
           variable_id: string
         }
+        ComputedFields: never
         Insert: {
           capturado_por?: string | null
           created_at?: string
@@ -1239,6 +1264,7 @@ export type Database = {
           module: Database["public"]["Enums"]["app_module"]
           role: Database["public"]["Enums"]["app_role"]
         }
+        ComputedFields: never
         Insert: {
           module: Database["public"]["Enums"]["app_module"]
           role: Database["public"]["Enums"]["app_role"]
@@ -1255,6 +1281,7 @@ export type Database = {
           monitor_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_code: string
           monitor_id: string
@@ -1325,11 +1352,12 @@ export type Database = {
           turno: string
           updated_at: string
           variable_tecnica_dimensional: string | null
-          variables_fuera_spec: Json
-          variables_snapshot_json: Json
+          variables_fuera_spec: NonNullable<Json>
+          variables_snapshot_json: NonNullable<Json>
           velocidad_enrollador: number | null
           velocidad_maquina: number | null
         }
+        ComputedFields: never
         Insert: {
           analista?: string | null
           autorizado_at?: string | null
@@ -1387,8 +1415,8 @@ export type Database = {
           turno: string
           updated_at?: string
           variable_tecnica_dimensional?: string | null
-          variables_fuera_spec?: Json
-          variables_snapshot_json?: Json
+          variables_fuera_spec?: NonNullable<Json>
+          variables_snapshot_json?: NonNullable<Json>
           velocidad_enrollador?: number | null
           velocidad_maquina?: number | null
         }
@@ -1449,8 +1477,8 @@ export type Database = {
           turno?: string
           updated_at?: string
           variable_tecnica_dimensional?: string | null
-          variables_fuera_spec?: Json
-          variables_snapshot_json?: Json
+          variables_fuera_spec?: NonNullable<Json>
+          variables_snapshot_json?: NonNullable<Json>
           velocidad_enrollador?: number | null
           velocidad_maquina?: number | null
         }
@@ -1512,6 +1540,7 @@ export type Database = {
           updated_at: string
           vigente_desde: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -1558,6 +1587,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           creado_por?: string | null
@@ -1615,6 +1645,7 @@ export type Database = {
           unidad_objetivo: Database["public"]["Enums"]["unidad_objetivo"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cerrado_por?: string | null
           creado_por?: string | null
@@ -1709,6 +1740,7 @@ export type Database = {
           peso_registrado: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archivo_origen?: string | null
           cerrada_por?: string | null
@@ -1754,12 +1786,13 @@ export type Database = {
           tipo_paro_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           abierto_por?: string | null
           cerrado_por?: string | null
           created_at?: string
           descripcion?: string | null
-          duracion_min?: number | null
+          duracion_min?: never
           fin?: string | null
           id?: string
           inicio?: string
@@ -1773,7 +1806,7 @@ export type Database = {
           cerrado_por?: string | null
           created_at?: string
           descripcion?: string | null
-          duracion_min?: number | null
+          duracion_min?: never
           fin?: string | null
           id?: string
           inicio?: string
@@ -1836,6 +1869,7 @@ export type Database = {
           peso_neto_kg: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anulado?: boolean
           anulado_at?: string | null
@@ -1937,6 +1971,7 @@ export type Database = {
           updated_at: string
           version_etiqueta: number
         }
+        ComputedFields: never
         Insert: {
           actualizado_por?: string | null
           ancho_util: number
@@ -2024,6 +2059,7 @@ export type Database = {
           valores_anteriores: Json | null
           valores_nuevos: Json | null
         }
+        ComputedFields: never
         Insert: {
           accion: string
           cinta_id?: string | null
@@ -2080,7 +2116,7 @@ export type Database = {
           cortes_personal_registrado_at: string | null
           creado_por: string
           created_at: string
-          datos_calidad_snapshot: Json
+          datos_calidad_snapshot: NonNullable<Json>
           es_manual: boolean
           estado: Database["public"]["Enums"]["pesaje_cintas_lote_estado"]
           fabricacion: string
@@ -2112,6 +2148,7 @@ export type Database = {
           rollo_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_por?: string | null
           analista_cortes_nombre?: string | null
@@ -2126,7 +2163,7 @@ export type Database = {
           cortes_personal_registrado_at?: string | null
           creado_por: string
           created_at?: string
-          datos_calidad_snapshot?: Json
+          datos_calidad_snapshot?: NonNullable<Json>
           es_manual?: boolean
           estado?: Database["public"]["Enums"]["pesaje_cintas_lote_estado"]
           fabricacion: string
@@ -2172,7 +2209,7 @@ export type Database = {
           cortes_personal_registrado_at?: string | null
           creado_por?: string
           created_at?: string
-          datos_calidad_snapshot?: Json
+          datos_calidad_snapshot?: NonNullable<Json>
           es_manual?: boolean
           estado?: Database["public"]["Enums"]["pesaje_cintas_lote_estado"]
           fabricacion?: string
@@ -2294,6 +2331,7 @@ export type Database = {
           ubicacion: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           codigo: string
@@ -2321,6 +2359,7 @@ export type Database = {
           id: string
           maquina_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           especificacion_id: string
@@ -2375,6 +2414,7 @@ export type Database = {
           vigente_desde: string | null
           vigente_hasta: string | null
         }
+        ComputedFields: never
         Insert: {
           aprobado_at?: string | null
           aprobado_por?: string | null
@@ -2449,6 +2489,7 @@ export type Database = {
           id: string
           producto_id: string
         }
+        ComputedFields: never
         Insert: {
           clave_sku_sap: string
           created_at?: string
@@ -2487,6 +2528,7 @@ export type Database = {
           updated_at: string
           variable_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           especificacion_id: string
@@ -2539,6 +2581,7 @@ export type Database = {
           tipo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           capas?: number | null
@@ -2584,6 +2627,7 @@ export type Database = {
           rol_visible: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -2615,7 +2659,7 @@ export type Database = {
           especificacion_version_nueva: string | null
           evento_id: string
           id: string
-          mediciones_originales: Json
+          mediciones_originales: NonNullable<Json>
           motivo: string
           muestra_id: string
           numero_rollo: string | null
@@ -2624,8 +2668,9 @@ export type Database = {
           sku_sap_anterior: string | null
           usuario_email: string | null
           usuario_id: string | null
-          variables_snapshot_anterior: Json
+          variables_snapshot_anterior: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           especificacion_anterior_id?: string | null
@@ -2634,7 +2679,7 @@ export type Database = {
           especificacion_version_nueva?: string | null
           evento_id: string
           id?: string
-          mediciones_originales?: Json
+          mediciones_originales?: NonNullable<Json>
           motivo: string
           muestra_id: string
           numero_rollo?: string | null
@@ -2643,7 +2688,7 @@ export type Database = {
           sku_sap_anterior?: string | null
           usuario_email?: string | null
           usuario_id?: string | null
-          variables_snapshot_anterior?: Json
+          variables_snapshot_anterior?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -2653,7 +2698,7 @@ export type Database = {
           especificacion_version_nueva?: string | null
           evento_id?: string
           id?: string
-          mediciones_originales?: Json
+          mediciones_originales?: NonNullable<Json>
           motivo?: string
           muestra_id?: string
           numero_rollo?: string | null
@@ -2662,7 +2707,7 @@ export type Database = {
           sku_sap_anterior?: string | null
           usuario_email?: string | null
           usuario_id?: string | null
-          variables_snapshot_anterior?: Json
+          variables_snapshot_anterior?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -2697,6 +2742,7 @@ export type Database = {
           maquina_codigo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -2730,6 +2776,7 @@ export type Database = {
           valor_anterior: string | null
           valor_nuevo: string | null
         }
+        ComputedFields: never
         Insert: {
           campo: string
           created_at?: string
@@ -2797,6 +2844,7 @@ export type Database = {
           reason: string | null
           source_file: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           after_data?: Json | null
@@ -2843,6 +2891,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           destinatarios?: string
@@ -2884,6 +2933,7 @@ export type Database = {
           turno: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asunto: string
           confirmado_at?: string | null
@@ -2929,6 +2979,7 @@ export type Database = {
           numero_rollo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cerrado?: boolean
           cerrado_at?: string | null
@@ -2964,6 +3015,7 @@ export type Database = {
           registrado_por: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           diametro_mm?: number | null
@@ -3011,6 +3063,7 @@ export type Database = {
           updated_at: string
           vigente_desde: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -3086,6 +3139,7 @@ export type Database = {
           variable_etiqueta: string
           variable_id: string | null
         }
+        ComputedFields: never
         Insert: {
           campo: Database["public"]["Enums"]["qc_spec_audit_field"]
           especificacion_id: string
@@ -3174,6 +3228,7 @@ export type Database = {
           updated_at: string
           vigente: boolean
         }
+        ComputedFields: never
         Insert: {
           archivado_at?: string | null
           archivado_por?: string | null
@@ -3232,6 +3287,7 @@ export type Database = {
           orden: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           categoria: Database["public"]["Enums"]["paro_categoria"]
@@ -3268,6 +3324,7 @@ export type Database = {
           orden: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           codigo: string
@@ -3309,6 +3366,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -3343,6 +3401,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3374,6 +3433,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3402,6 +3462,7 @@ export type Database = {
           unidad: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           clave: string
@@ -3454,6 +3515,7 @@ export type Database = {
           variables_evaluables: number | null
           variables_no_conformes: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "muestras_calidad_maquina_id_fkey"
@@ -3490,6 +3552,7 @@ export type Database = {
           rollos_sin_estatus: number | null
           turno: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "muestras_calidad_maquina_id_fkey"
@@ -3523,6 +3586,7 @@ export type Database = {
           producto_id: string | null
           turno: string | null
         }
+        ComputedFields: never
         Insert: {
           capturado_at?: string | null
           dictamen?: Database["public"]["Enums"]["qc_dictamen"] | null
@@ -3789,7 +3853,7 @@ export type Database = {
         Args: { _motivo: string; _spec_id: string }
         Returns: undefined
       }
-      es_admin_config: { Args: never; Returns: boolean }
+      es_admin_config: { Args: Record<PropertyKey, never>; Returns: boolean }
       estado_numeracion_rollo: { Args: { _maquina_id: string }; Returns: Json }
       finalizar_lote_cintas:
         | { Args: { _lote_id: string }; Returns: Json }
@@ -3883,7 +3947,10 @@ export type Database = {
       }
       imp_sku_pendientes: { Args: { _producto_id: string }; Returns: Json }
       imp_validar_valores: { Args: { _v: Json }; Returns: undefined }
-      imp_verificar_transaccion: { Args: never; Returns: string }
+      imp_verificar_transaccion: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       pb_set_personal: {
         Args: { _jefe: string; _operador: string; _pesaje_id: string }
         Returns: undefined
@@ -3901,6 +3968,10 @@ export type Database = {
           _sku_sap: string
           _uniones: number
         }
+        Returns: Json
+      }
+      pc_editar_cintas_corte_lote: {
+        Args: { _cambios: Json; _lote_id: string; _motivo: string }
         Returns: Json
       }
       pc_get_or_create_rollo: {
@@ -3944,7 +4015,10 @@ export type Database = {
         Args: { _uid: string }
         Returns: boolean
       }
-      puede_ver_modulo_variables: { Args: never; Returns: boolean }
+      puede_ver_modulo_variables: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       qc_editar_rollo: {
         Args: { _cambios: Json; _motivo: string; _muestra_id: string }
         Returns: Json
@@ -4018,7 +4092,10 @@ export type Database = {
         }
         Returns: Json
       }
-      sku_cintas_planta_gestion: { Args: never; Returns: string }
+      sku_cintas_planta_gestion: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       sku_cintas_set_activo: {
         Args: { _activo: boolean; _id: string; _motivo: string }
         Returns: undefined
@@ -4027,7 +4104,7 @@ export type Database = {
         Args: { _spec_id: string }
         Returns: boolean
       }
-      tiene_rol_asignado: { Args: never; Returns: boolean }
+      tiene_rol_asignado: { Args: Record<PropertyKey, never>; Returns: boolean }
       trazabilidad_lote_cintas: { Args: { _lote_id: string }; Returns: Json }
       user_allowed_machine_codes: {
         Args: { _user_id: string }
