@@ -86,7 +86,7 @@
 - [x] Máquinas: copia antigua del código de acceso vaciada (0 restantes; 5 códigos vigentes intactos en su tabla protegida).
 - [x] Visores sin sesión (2 hallazgos): clave dentro del enlace (confirmado por el Ing. Óscar).
 - [x] Lote de cintas de otra planta: Calidad solo su planta; administrador y gerente general conservan ambas (confirmado por el Ing. Óscar).
-- [ ] Lista de máquinas visible con sesión: propuesta de aceptarlo quedó sin responder.
+- [x] Lista de máquinas y especificaciones: lectura solo con rol asignado; capturista comprobado en ambas capturas y cuenta sin rol en cero.
 
 ## Alta de PSTK01 en Ixtapaluca (Sinay)
 - [x] Diagnóstico: el código PSTK01 ya existe como producto desactivado (27/07/2026) y el alta rechaza códigos repetidos aunque estén inactivos; el catálogo es único para ambas plantas.

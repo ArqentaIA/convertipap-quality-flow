@@ -330,6 +330,13 @@
       "when": 1798583814832,
       "tag": "0046_calidad_datos_operativos_solo_su_planta",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798584198075,
+      "tag": "0047_lectura_maquinas_especificaciones_solo_con_rol",
+      "breakpoints": true
     }
   ]
 }
