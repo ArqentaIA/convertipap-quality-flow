@@ -80,3 +80,14 @@
 
 - [x] Edición de posición de cintas en Cortes de Bobina: guardado conjunto, sin repetir posición en el rollo, 1–350; probado en base con reversión (rollo 14389-4). Pantalla no probada con sesión.
 - [x] Explicar al usuario el consumo de base de datos de la aplicación (imagen-706)
+
+## Cinco hallazgos críticos de seguridad
+- [x] Correo de prueba: solo administrador y mensaje como texto; 2 pruebas aprobadas.
+- [x] Máquinas: copia antigua del código de acceso vaciada (0 restantes; 5 códigos vigentes intactos en su tabla protegida).
+- [ ] Visores sin sesión (2 hallazgos): espera decisión del Ing. Óscar (dejar, ocultar nombres o clave en enlace).
+- [ ] Lote de cintas de otra planta: espera decisión del Ing. Óscar sobre quién conserva ambas plantas.
+- [ ] Lista de máquinas visible con sesión: propuesta de aceptarlo quedó sin responder.
+
+## Alta de PSTK01 en Ixtapaluca (Sinay)
+- [x] Diagnóstico: el código PSTK01 ya existe como producto desactivado (27/07/2026) y el alta rechaza códigos repetidos aunque estén inactivos; el catálogo es único para ambas plantas.
+- [ ] Espera decisión: reactivar PSTK01 con nueva versión o alta con código distinto; aclarar 260 vs 264 cm del SKU STK101101264.
