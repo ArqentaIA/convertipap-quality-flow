@@ -323,6 +323,13 @@
       "when": 1797791041447,
       "tag": "0045_retirar_codigo_acceso_legado_maquinas",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798583814832,
+      "tag": "0046_calidad_datos_operativos_solo_su_planta",
+      "breakpoints": true
     }
   ]
 }

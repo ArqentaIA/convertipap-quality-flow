@@ -14,6 +14,8 @@ import { getCEOReport } from "@/lib/ceo-report.functions";
 import { listEnviosCierreTurno, type ReporteTurnoEnvio } from "@/lib/reporte-turno-envios.functions";
 import { useAuth } from "@/lib/auth";
 import { VISION_CAROUSELS } from "@/lib/operator-vision-carousel";
+import { enlaceVisor } from "@/lib/visor-enlace";
+import { useClavesVisores } from "@/hooks/use-enlaces-visor";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/configuracion")({
@@ -691,6 +693,7 @@ type MaquinaRow = { id: string; codigo: string; nombre: string; access_code: str
 const MAQUINAS_CON_VISOR = ["MP-01", "MP-04", "MP-05", "MP-06", "MP-07"] as const;
 
 function MachineAccessCodesCard() {
+  const { data: claves } = useClavesVisores(true);
   const qc = useQueryClient();
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
@@ -731,7 +734,7 @@ function MachineAccessCodesCard() {
     <Card
       icon={Monitor}
       title="Códigos de acceso · Pantallas Operativas"
-      desc="PIN solicitado al entrar a /operator-vision por URL directa (sin sesión iniciada). Usa 4 dígitos."
+      desc="El enlace de cada máquina ya incluye su clave; sin ella ni sesión el visor no abre. El PIN no se solicita en pantalla."
     >
       {isLoading && (
         <div className="text-xs text-muted-foreground">Cargando máquinas…</div>
@@ -787,14 +790,14 @@ function MachineAccessCodesCard() {
                 <div className="mt-1 flex items-center gap-1.5 pl-[66px]">
                   <code
                     className="flex-1 truncate font-mono text-[10px] text-muted-foreground"
-                    title={`${OPERATOR_VISION_BASE}/operator-vision?maquina=${m.codigo}`}
+                    title={enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`])}
                   >
-                    {OPERATOR_VISION_BASE}/operator-vision?maquina={m.codigo}
+                    {enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`])}
                   </code>
                   <button
                     type="button"
                     onClick={async () => {
-                      const url = `${OPERATOR_VISION_BASE}/operator-vision?maquina=${m.codigo}`;
+                      const url = enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`]);
                       try {
                         await navigator.clipboard.writeText(url);
                         toast.success(`URL ${m.codigo} copiada`);
@@ -820,7 +823,7 @@ function MachineAccessCodesCard() {
       <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
-          Mantén estos códigos confidenciales. Quienes ingresen por el menú con sesión válida no requieren PIN.
+          Mantén estos enlaces confidenciales: quien los tenga puede ver el visor sin iniciar sesión.
         </span>
       </div>
     </Card>
@@ -831,19 +834,18 @@ function MachineAccessCodesCard() {
 // ---------------------------------------------------------------------------
 // URLs de rotación automática (2 monitores) con PIN independiente de 4 dígitos.
 // ---------------------------------------------------------------------------
-const OPERATOR_VISION_BASE = "https://www.convertipap.site";
-
 const MONITORES = [
   { id: "a", label: "Monitor A", inicio: "MP-01" },
   { id: "b", label: "Monitor B", inicio: "MP-06" },
 ] as const;
 
 function CarouselUrlsCard() {
+  const { data: claves } = useClavesVisores(true);
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto · Sin PIN</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto · Clave en el enlace</h3>
       {Object.entries(VISION_CAROUSELS).map(([id, machines]) => {
-        const url = `${OPERATOR_VISION_BASE}/operator-vision?carrusel=${id}`;
+        const url = enlaceVisor(`carrusel=${id}`, claves?.[`carrusel:${id}`]);
         return (
           <div key={id} className="space-y-1 border-b border-border pb-3">
             <div className="text-xs font-semibold text-foreground">Visor {id} · {machines.join(" → ")}</div>
@@ -866,6 +868,7 @@ function CarouselUrlsCard() {
 }
 
 function MonitorUrlsCard() {
+  const { data: claves } = useClavesVisores(true);
   const qc = useQueryClient();
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
@@ -912,7 +915,7 @@ function MonitorUrlsCard() {
     <Card
       icon={Monitor}
       title="URLs de monitores · Rotación automática"
-      desc="Cada monitor tiene su URL y su PIN de 4 dígitos independiente. Cambio de máquina cada 60 s."
+      desc="La URL de cada monitor ya incluye su clave; el PIN no se solicita en pantalla. Cambio de máquina cada 60 s."
     >
       {isLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
       {error && (
@@ -920,7 +923,7 @@ function MonitorUrlsCard() {
       )}
       <div className="space-y-2">
         {MONITORES.map((m) => {
-          const url = `${OPERATOR_VISION_BASE}/operator-vision?maquina=${m.inicio}&auto=1&v=${m.id}`;
+          const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, claves?.[`monitor:${m.id}`]);
           const saved = data?.get(m.id) ?? "";
           const current = edits[m.id] ?? saved;
           const dirty = edits[m.id] !== undefined && edits[m.id] !== saved;
@@ -981,7 +984,7 @@ function MonitorUrlsCard() {
         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           Cada monitor recorre las máquinas en distinto orden para no repetir la misma al mismo
-          tiempo. Mantén los PIN confidenciales.
+          tiempo. Mantén los enlaces confidenciales.
         </span>
       </div>
     </Card>

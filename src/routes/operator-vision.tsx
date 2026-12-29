@@ -22,7 +22,7 @@ import { useOperatorVisionRealtime } from "@/hooks/use-operator-vision-realtime"
 import { useShiftTick } from "@/hooks/useCurrentShift";
 import logoConvertipap from "@/assets/logo-convertipap.png";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
+import { VISOR_SIN_ACCESO, parseClaveVisor } from "@/lib/visor-enlace";
 import { Lock } from "lucide-react";
 import { getEstadoOficial } from "@/lib/qc-estado-oficial";
 import { exportarHistorialVisor } from "@/lib/operator-vision-export";
@@ -96,118 +96,47 @@ export const Route = createFileRoute("/operator-vision")({
     v?: "a" | "b";
     t?: number;
     carrusel?: VisionCarousel;
+    clave?: string;
   } => {
     const m = String(search.maquina ?? "");
     const carrusel = parseVisionCarousel(search.carrusel);
+    const c = parseClaveVisor(search.clave);
+    const clave = c ? { clave: c } : {};
     if (carrusel) {
       const selected = carouselMachine(carrusel, m);
       const maquina = MAQUINAS_VALIDAS.find((machine) => machine === selected) ?? "MP-04";
-      return { maquina, auto: "1", t: CAROUSEL_INTERVAL_MS / 1000, carrusel };
+      return { maquina, auto: "1", t: CAROUSEL_INTERVAL_MS / 1000, carrusel, ...clave };
     }
     const maquina = (MAQUINAS_VALIDAS as readonly string[]).includes(m)
       ? (m as MaquinaValida)
       : "MP-04";
     const auto = search.auto === "1" || search.auto === 1 ? ("1" as const) : undefined;
-    if (!auto) return { maquina };
+    if (!auto) return { maquina, ...clave };
     const v = String(search.v ?? "a") === "b" ? ("b" as const) : ("a" as const);
     // Ciclo fijo de 60 s (se ignora cualquier t heredado en URLs ya abiertas).
     const t = 60;
-    return { maquina, auto, v, t };
+    return { maquina, auto, v, t, ...clave };
   },
   component: OperatorVisionGate,
   ssr: false,
 });
 
-// ---------- Acceso directo (sin PIN) ----------
-// El desafío de PIN fue eliminado para que las URLs de los monitores se
-// ejecuten solas al arrancar Windows (kiosko/TV), sin intervención humana.
 function OperatorVisionGate() {
   return <OperatorVisionPage />;
 }
 
-function PinChallenge({
-  maquina,
-  onSuccess,
-}: {
-  maquina: string;
-  onSuccess: () => void;
-}) {
-  const [pin, setPin] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!pin.trim() || submitting) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const { data, error: rpcErr } = await supabase.rpc(
-        "validate_maquina_access",
-        { _codigo: maquina, _pin: pin.trim() },
-      );
-      if (rpcErr) throw rpcErr;
-      if (data === true) {
-        onSuccess();
-      } else {
-        setError("Código incorrecto");
-        setPin("");
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al validar");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
+function VisorBloqueado({ maquina }: { maquina: string }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-lg"
-      >
-        <div className="mb-4 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-bold text-slate-900">Acceso restringido</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ingresa el código de la máquina{" "}
-            <span className="rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-xs font-black text-white">
-              {maquina}
-            </span>
-          </p>
-        </div>
-        <input
-          type="password"
-          inputMode="numeric"
-          autoFocus
-          autoComplete="off"
-          value={pin}
-          onChange={(e) => {
-            setPin(e.target.value);
-            if (error) setError(null);
-          }}
-          placeholder="••••"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-center font-mono text-2xl tracking-[0.5em] text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-        />
-        {error && (
-          <div className="mt-2 text-center text-sm font-semibold text-rose-600">
-            {error}
-          </div>
-        )}
-        <button
-          type="submit"
-          disabled={submitting || !pin.trim()}
-          className="mt-4 w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {submitting ? "Validando…" : "Entrar"}
-        </button>
-        <p className="mt-4 text-center text-[11px] text-slate-400">
-          Pide el código al supervisor de turno.
+    <main className="flex min-h-screen items-center justify-center bg-background px-6">
+      <div className="max-w-lg text-center">
+        <Lock className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
+        <h1 className="text-2xl font-bold text-foreground">Este visor necesita su enlace con clave</h1>
+        <p className="mt-3 text-base text-muted-foreground">
+          Visor {maquina}. Pida a un administrador el enlace vigente y ábralo en esta pantalla, o inicie
+          sesión con un usuario de la planta.
         </p>
-      </form>
-    </div>
+      </div>
+    </main>
   );
 }
 
@@ -615,7 +544,7 @@ function HeaderField({
 }
 
 function OperatorVisionPage() {
-  const { maquina, auto, v, t, carrusel } = Route.useSearch();
+  const { maquina, auto, v, t, carrusel, clave } = Route.useSearch();
   const navigate = useNavigate();
 
   // Modo auto-rotación (pantallas TV/kiosko): cada `t` segundos cambia a la
@@ -631,12 +560,12 @@ function OperatorVisionPage() {
       window.scrollTo(0, 0);
       navigate({
         to: "/operator-vision",
-        search: { maquina: next, auto: "1", v: v ?? "a", t: segundos, ...(carrusel ? { carrusel } : {}) },
+        search: { maquina: next, auto: "1", v: v ?? "a", t: segundos, ...(carrusel ? { carrusel } : {}), ...(clave ? { clave } : {}) },
         replace: true,
       });
     }, segundos * 1000);
     return () => clearInterval(id);
-  }, [auto, maquina, v, t, carrusel, navigate]);
+  }, [auto, maquina, v, t, carrusel, clave, navigate]);
 
   // Desplazamiento automático hacia arriba: el contenido sube lentamente y
   // al llegar al final reinicia desde arriba. Solo en modo auto-rotación.
@@ -661,8 +590,9 @@ function OperatorVisionPage() {
   const [exportando, setExportando] = useState(false);
 
   const { data, error, dataUpdatedAt, isError } = useQuery({
-    queryKey: ["operator-vision", maquina],
-    queryFn: () => getOperatorVisionData({ data: { maquina } }),
+    queryKey: ["operator-vision", maquina, clave ?? null],
+    queryFn: () => getOperatorVisionData({ data: { maquina, ...(clave ? { clave } : {}) } }),
+    retry: (n, e) => e.message !== VISOR_SIN_ACCESO && n < 3,
     refetchInterval: 60_000,
     refetchIntervalInBackground: true,
     refetchOnMount: "always",
@@ -989,6 +919,8 @@ function OperatorVisionPage() {
         minute: "2-digit",
       })
     : "—";
+
+  if (error?.message === VISOR_SIN_ACCESO) return <VisorBloqueado maquina={maquina} />;
 
   return (
     <div

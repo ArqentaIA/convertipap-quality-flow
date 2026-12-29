@@ -84,10 +84,18 @@
 ## Cinco hallazgos críticos de seguridad
 - [x] Correo de prueba: solo administrador y mensaje como texto; 2 pruebas aprobadas.
 - [x] Máquinas: copia antigua del código de acceso vaciada (0 restantes; 5 códigos vigentes intactos en su tabla protegida).
-- [ ] Visores sin sesión (2 hallazgos): espera decisión del Ing. Óscar (dejar, ocultar nombres o clave en enlace).
-- [ ] Lote de cintas de otra planta: espera decisión del Ing. Óscar sobre quién conserva ambas plantas.
+- [x] Visores sin sesión (2 hallazgos): clave dentro del enlace (confirmado por el Ing. Óscar).
+- [x] Lote de cintas de otra planta: Calidad solo su planta; administrador y gerente general conservan ambas (confirmado por el Ing. Óscar).
 - [ ] Lista de máquinas visible con sesión: propuesta de aceptarlo quedó sin responder.
 
 ## Alta de PSTK01 en Ixtapaluca (Sinay)
 - [x] Diagnóstico: el código PSTK01 ya existe como producto desactivado (27/07/2026) y el alta rechaza códigos repetidos aunque estén inactivos; el catálogo es único para ambas plantas.
-- [ ] Espera decisión: reactivar PSTK01 con nueva versión o alta con código distinto; aclarar 260 vs 264 cm del SKU STK101101264.
+- [x] Decisión: alta con los valores de la hoja solo para Ixtapaluca.
+
+## Alta PSTK01 21 G 260 CM solo Ixtapaluca
+- [x] Registrado como «PSTK01 21 G 260 CM», SKU STK101101264, versión 1.0 vigente en MP-01; visto en ambas capturas como usuario IXT. Productos PSTK01 de Tlaxcala sin cambios.
+- [ ] Espera respuesta: ocultarlo o no en la lista de captura de Tlaxcala (hoy TLX ve todo el catálogo).
+
+## Visores con clave dentro del enlace
+- [x] Clave en máquina, monitores y carruseles; probado sin sesión, con sesión IXT y rotación. Sin publicar.
+- [ ] Al publicar: cargar los enlaces nuevos en cada pantalla (planta). Configuración no revisada en pantalla: solo abre con adgral.
