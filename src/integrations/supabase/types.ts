@@ -3119,6 +3119,25 @@ export type Database = {
           },
         ]
       }
+      sign_in_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       spec_audit_log: {
         Row: {
           campo: Database["public"]["Enums"]["qc_spec_audit_field"]
@@ -4079,6 +4098,7 @@ export type Database = {
         Args: { _registro: Json }
         Returns: Json
       }
+      return_sign_in_attempt: { Args: { _key: string }; Returns: undefined }
       shift_op_date: { Args: { _ts: string; _turno: string }; Returns: string }
       sku_cintas_guardar: {
         Args: {
@@ -4102,6 +4122,10 @@ export type Database = {
       }
       spec_tiene_evidencia_vigente: {
         Args: { _spec_id: string }
+        Returns: boolean
+      }
+      take_sign_in_attempt: {
+        Args: { _key: string; _limit: number; _window: string }
         Returns: boolean
       }
       tiene_rol_asignado: { Args: Record<PropertyKey, never>; Returns: boolean }

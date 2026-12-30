@@ -734,7 +734,7 @@ function MachineAccessCodesCard() {
     <Card
       icon={Monitor}
       title="Códigos de acceso · Pantallas Operativas"
-      desc="El enlace de cada máquina ya incluye su clave; sin ella ni sesión el visor no abre. El PIN no se solicita en pantalla."
+      desc="El enlace copiado ya incluye su clave y abre directo. Si la pantalla se abre sin ella, pide este PIN una sola vez; al cambiarlo, vuelve a pedirlo."
     >
       {isLoading && (
         <div className="text-xs text-muted-foreground">Cargando máquinas…</div>
@@ -915,7 +915,7 @@ function MonitorUrlsCard() {
     <Card
       icon={Monitor}
       title="URLs de monitores · Rotación automática"
-      desc="La URL de cada monitor ya incluye su clave; el PIN no se solicita en pantalla. Cambio de máquina cada 60 s."
+      desc="La URL copiada ya incluye su clave y abre directo; sin ella, la pantalla pide este PIN una sola vez. Cambio de máquina cada 60 s."
     >
       {isLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
       {error && (

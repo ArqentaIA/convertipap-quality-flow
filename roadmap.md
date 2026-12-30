@@ -98,4 +98,5 @@
 
 ## Visores con clave dentro del enlace
 - [x] Clave en máquina, monitores y carruseles; probado sin sesión, con sesión IXT y rotación. Sin publicar.
-- [ ] Al publicar: cargar los enlaces nuevos en cada pantalla (planta). Configuración no revisada en pantalla: solo abre con adgral.
+- [x] PIN de Configuración: la pantalla de máquina o monitor abierta sin clave lo pide una vez; límite de intentos; 5 máquinas y 2 monitores probados. Sin publicar.
+- [ ] Al publicar: teclear el PIN (o cargar el enlace con clave) en cada pantalla; los carruseles solo con enlace. Configuración no revisada en pantalla: solo abre con adgral.

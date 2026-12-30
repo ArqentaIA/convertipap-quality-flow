@@ -22,8 +22,8 @@ import { useOperatorVisionRealtime } from "@/hooks/use-operator-vision-realtime"
 import { useShiftTick } from "@/hooks/useCurrentShift";
 import logoConvertipap from "@/assets/logo-convertipap.png";
 import { useAuth } from "@/lib/auth";
-import { VISOR_SIN_ACCESO, parseClaveVisor } from "@/lib/visor-enlace";
-import { Lock } from "lucide-react";
+import { VISOR_SIN_ACCESO, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor } from "@/lib/visor-enlace";
+import { VisorBloqueado } from "@/components/visor/VisorBloqueado";
 import { getEstadoOficial } from "@/lib/qc-estado-oficial";
 import { exportarHistorialVisor } from "@/lib/operator-vision-export";
 import { CAROUSEL_INTERVAL_MS, carouselMachine, nextCarouselMachine, parseVisionCarousel, type VisionCarousel } from "@/lib/operator-vision-carousel";
@@ -123,21 +123,6 @@ export const Route = createFileRoute("/operator-vision")({
 
 function OperatorVisionGate() {
   return <OperatorVisionPage />;
-}
-
-function VisorBloqueado({ maquina }: { maquina: string }) {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="max-w-lg text-center">
-        <Lock className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
-        <h1 className="text-2xl font-bold text-foreground">Este visor necesita su enlace con clave</h1>
-        <p className="mt-3 text-base text-muted-foreground">
-          Visor {maquina}. Pida a un administrador el enlace vigente y ábralo en esta pantalla, o inicie
-          sesión con un usuario de la planta.
-        </p>
-      </div>
-    </main>
-  );
 }
 
 // ---------- helpers ----------
@@ -546,6 +531,11 @@ function HeaderField({
 function OperatorVisionPage() {
   const { maquina, auto, v, t, carrusel, clave } = Route.useSearch();
   const navigate = useNavigate();
+  // Acceso obtenido con el PIN de Configuración; el enlace con clave tiene prioridad.
+  const alcance = alcanceConPin({ maquina, auto, v, carrusel });
+  const [clavePin, setClavePin] = useState<{ alcance: string; clave: string } | null>(null);
+  const acceso =
+    clave ?? (clavePin && clavePin.alcance === alcance ? clavePin.clave : leerClaveGuardada(alcance));
 
   // Modo auto-rotación (pantallas TV/kiosko): cada `t` segundos cambia a la
   // siguiente máquina del ciclo. La variante "b" inicia desfasada respecto a
@@ -590,8 +580,8 @@ function OperatorVisionPage() {
   const [exportando, setExportando] = useState(false);
 
   const { data, error, dataUpdatedAt, isError } = useQuery({
-    queryKey: ["operator-vision", maquina, clave ?? null],
-    queryFn: () => getOperatorVisionData({ data: { maquina, ...(clave ? { clave } : {}) } }),
+    queryKey: ["operator-vision", maquina, acceso ?? null],
+    queryFn: () => getOperatorVisionData({ data: { maquina, ...(acceso ? { clave: acceso } : {}) } }),
     retry: (n, e) => e.message !== VISOR_SIN_ACCESO && n < 3,
     refetchInterval: 60_000,
     refetchIntervalInBackground: true,
@@ -920,7 +910,21 @@ function OperatorVisionPage() {
       })
     : "—";
 
-  if (error?.message === VISOR_SIN_ACCESO) return <VisorBloqueado maquina={maquina} />;
+  if (error?.message === VISOR_SIN_ACCESO) {
+    return (
+      <VisorBloqueado
+        maquina={maquina}
+        alcance={alcance}
+        onAbierto={(nueva) => {
+          if (!alcance) return;
+          guardarClave(alcance, nueva);
+          setClavePin({ alcance, clave: nueva });
+          // Quita del enlace una clave que ya no sirve.
+          if (clave) navigate({ to: "/operator-vision", search: ({ clave: _c, ...resto }) => ({ ...resto, maquina }), replace: true });
+        }}
+      />
+    );
+  }
 
   return (
     <div

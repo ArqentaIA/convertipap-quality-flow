@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => undefined }));
 
-import { claveAbreMaquina, claveDeAlcance } from "./visor-enlace.server";
-import { parseClaveVisor } from "./visor-enlace";
+import { claveAbreMaquina, claveDeAlcance, claveDePin, clavePinAbreMaquina } from "./visor-enlace.server";
+import { alcanceConPin, parseClaveVisor } from "./visor-enlace";
 
 describe("Clave dentro del enlace del visor", () => {
   const s = "secreto-de-prueba";
@@ -21,5 +21,18 @@ describe("Clave dentro del enlace del visor", () => {
     expect(claveAbreMaquina("otro", claveDeAlcance(s, "monitor:a"), "MP-04")).toBe(false);
     expect(parseClaveVisor("1234")).toBeUndefined();
     expect(parseClaveVisor(claveDeAlcance(s, "monitor:a"))).toBe(claveDeAlcance(s, "monitor:a"));
+  });
+  it("el PIN abre solo su máquina y deja de servir al cambiarlo", () => {
+    const pines = { "maquina:MP-04": "1111", "maquina:MP-05": "1111" };
+    const c = claveDePin(s, "maquina:MP-04", "1111");
+    expect(clavePinAbreMaquina(s, c, "MP-04", pines)).toBe(true);
+    expect(clavePinAbreMaquina(s, c, "MP-05", pines)).toBe(false);
+    expect(clavePinAbreMaquina(s, c, "MP-04", { "maquina:MP-04": "2222" })).toBe(false);
+    expect(clavePinAbreMaquina(s, c, "MP-04", {})).toBe(false);
+  });
+  it("cada pantalla pide el PIN de su máquina o monitor", () => {
+    expect(alcanceConPin({ maquina: "MP-04" })).toBe("maquina:MP-04");
+    expect(alcanceConPin({ maquina: "MP-06", auto: "1", v: "b" })).toBe("monitor:b");
+    expect(alcanceConPin({ maquina: "MP-04", auto: "1", carrusel: "1" })).toBeUndefined();
   });
 });

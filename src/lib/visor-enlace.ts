@@ -18,9 +18,44 @@ export function alcancesDeMaquina(maquina: string): string[] {
   return Object.keys(VISOR_ALCANCES).filter((a) => VISOR_ALCANCES[a]?.includes(maquina));
 }
 
-/** Prefijo «k»: evita que el router interprete la clave como número. */
+/** Prefijo «k» (clave del enlace) o «p» (obtenida con PIN): el router nunca la lee como número. */
 export function parseClaveVisor(value: unknown): string | undefined {
-  return typeof value === "string" && /^k[0-9a-f]{32}$/.test(value) ? value : undefined;
+  return typeof value === "string" && /^[kp][0-9a-f]{32}$/.test(value) ? value : undefined;
+}
+
+/** Alcance cuyo PIN está en Configuración: la máquina o el monitor. Los carruseles no tienen PIN. */
+export function alcanceConPin(s: {
+  maquina: string;
+  auto?: "1" | undefined;
+  v?: "a" | "b" | undefined;
+  carrusel?: string | undefined;
+}): string | undefined {
+  if (s.carrusel) return undefined;
+  return s.auto ? `monitor:${s.v ?? "a"}` : `maquina:${s.maquina}`;
+}
+
+export type ResultadoPinVisor =
+  | { ok: true; clave: string }
+  | { ok: false; motivo: "incorrecto" | "bloqueado" };
+
+const almacen = (alcance: string) => `visor_pin:${alcance}`;
+
+/** La pantalla recuerda el acceso obtenido con PIN; deja de servir si el PIN cambia. */
+export function leerClaveGuardada(alcance: string | undefined): string | undefined {
+  if (!alcance) return undefined;
+  try {
+    return parseClaveVisor(localStorage.getItem(almacen(alcance)));
+  } catch {
+    return undefined;
+  }
+}
+
+export function guardarClave(alcance: string, clave: string): void {
+  try {
+    localStorage.setItem(almacen(alcance), clave);
+  } catch {
+    /* sin almacenamiento: vale hasta recargar */
+  }
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

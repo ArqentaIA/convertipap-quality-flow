@@ -31,6 +31,21 @@ export const getOperatorVisionData = createServerFn({ method: "GET" })
     return await fetchOperatorVisionData(data.maquina);
   });
 
+/** Canjea el PIN de Configuración por el acceso de esa pantalla. Público: el PIN es la credencial. */
+export const abrirVisorConPin = createServerFn({ method: "POST" })
+  .inputValidator((input: { alcance: string; pin: string }) =>
+    z
+      .object({
+        alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab])$/),
+        pin: z.string().trim().min(1).max(8),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { canjearPinVisor } = await import("./visor-enlace.server");
+    return await canjearPinVisor(data.alcance, data.pin);
+  });
+
 /** Claves de los enlaces para TV: abren producción sin sesión, solo administradores. */
 export const getClavesVisores = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

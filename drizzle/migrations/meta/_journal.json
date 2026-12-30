@@ -337,6 +337,13 @@
       "when": 1798584198075,
       "tag": "0047_lectura_maquinas_especificaciones_solo_con_rol",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798593501254,
+      "tag": "0048_limite_intentos_pin_visor",
+      "breakpoints": true
     }
   ]
 }
