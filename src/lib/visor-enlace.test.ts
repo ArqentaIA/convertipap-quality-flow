@@ -4,16 +4,16 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => undefined }));
 
 import { claveAbreMaquina, claveDeAlcance, claveDePin, clavePinAbreMaquina } from "./visor-enlace.server";
-import { VISOR_AUSENCIA_MS, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor } from "./visor-enlace";
+import { VISOR_AUSENCIA_MS, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor, pinVisorSchema } from "./visor-enlace";
 
 describe("Clave dentro del enlace del visor", () => {
   const s = "secreto-de-prueba";
-  it("el enlace antiguo del carrusel 1 no evita el NIP", () => {
-    const c1 = claveDeAlcance(s, "carrusel:1");
+  it.each(["1", "2"])("el enlace antiguo del carrusel %s no evita el NIP", (id) => {
+    const c1 = claveDeAlcance(s, `carrusel:${id}`);
     expect(["MP-04", "MP-05", "MP-06", "MP-01", "MP-10"].map((m) => claveAbreMaquina(s, c1, m)))
       .toEqual([false, false, false, false, false]);
   });
-  it.each([["2", "MP-06", "MP-04"], ["3", "MP-01", "MP-10"]])("carrusel %s conserva enlace y no pide NIP", (id, permitida, excluida) => {
+  it.each([["3", "MP-01", "MP-10"]])("carrusel %s conserva enlace y no pide NIP", (id, permitida, excluida) => {
     const clave = claveDeAlcance(s, `carrusel:${id}`);
     expect(claveAbreMaquina(s, clave, permitida!)).toBe(true);
     expect(claveAbreMaquina(s, clave, excluida!)).toBe(false);
@@ -25,6 +25,21 @@ describe("Clave dentro del enlace del visor", () => {
       clavePinAbreMaquina(s, c, m, { "carrusel:1": "1111" })))
       .toEqual([true, true, false, false, false, false]);
     expect(clavePinAbreMaquina(s, c, "MP-04", { "carrusel:1": "2222" })).toBe(false);
+  });
+  it("el NIP B del carrusel 2 abre solo MP-06 y MP-07 y se invalida al cambiarlo", () => {
+    const c = claveDePin(s, "carrusel:2", "2222");
+    expect(["MP-04", "MP-05", "MP-01", "MP-06", "MP-07", "MP-10"].map((m) =>
+      clavePinAbreMaquina(s, c, m, { "carrusel:2": "2222" })))
+      .toEqual([false, false, false, true, true, false]);
+    expect(clavePinAbreMaquina(s, c, "MP-06", { "carrusel:2": "1111" })).toBe(false);
+  });
+  it.each(["1", "2"])("carrusel %s admite exactamente cuatro dígitos", (id) => {
+    const acepta = (pin: string) => pinVisorSchema.safeParse({ alcance: `carrusel:${id}`, pin }).success;
+    expect(["1234", "0123", "123", "12345", "12a4", "", "１２３４"].map(acepta))
+      .toEqual([true, true, false, false, false, false, false]);
+  });
+  it("conserva validación de PIN de máquina de hasta ocho caracteres", () => {
+    expect(pinVisorSchema.safeParse({ alcance: "maquina:MP-04", pin: "12345678" }).success).toBe(true);
   });
   it("rechaza una clave inventada o de otro secreto", () => {
     expect(claveAbreMaquina(s, "k" + "0".repeat(32), "MP-04")).toBe(false);
@@ -55,7 +70,7 @@ describe("Clave dentro del enlace del visor", () => {
     expect(clavePinAbreMaquina(s, c, "MP-10", pines)).toBe(false);
     expect(clavePinAbreMaquina(s, c, "MP-04", { [alcance]: "5678" })).toBe(false);
   });
-  it.each(["maquina:MP-04", "monitor:a", "monitor:b", "carrusel:1"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
+  it.each(["maquina:MP-04", "monitor:a", "monitor:b", "carrusel:1", "carrusel:2"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
     const m = new Map<string, string>();
     vi.stubGlobal("sessionStorage", {
       getItem: (k: string) => m.get(k) ?? null,
@@ -71,5 +86,6 @@ describe("Clave dentro del enlace del visor", () => {
     expect(alcanceConPin({ maquina: "MP-04" })).toBe("maquina:MP-04");
     expect(alcanceConPin({ maquina: "MP-06", auto: "1", v: "b" })).toBe("monitor:b");
     expect(alcanceConPin({ maquina: "MP-04", auto: "1", carrusel: "1" })).toBe("carrusel:1");
+    expect(alcanceConPin({ maquina: "MP-06", auto: "1", carrusel: "2" })).toBe("carrusel:2");
   });
 });

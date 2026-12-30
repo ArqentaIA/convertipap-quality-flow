@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { abrirVisorConPin } from "@/lib/operator-vision.functions";
+import { pinVisorSchema } from "@/lib/visor-enlace";
 
 /** Pantalla sin acceso: pide el PIN de Configuración de la máquina o del monitor. */
 export function VisorBloqueado({
@@ -18,11 +19,15 @@ export function VisorBloqueado({
   onAbierto: (clave: string) => void;
 }) {
   const [pin, setPin] = useState("");
+  const esCarrusel = alcance === "carrusel:1" || alcance === "carrusel:2";
+  const pinValido = pinVisorSchema.safeParse({ alcance, pin }).success;
   const abrir = useServerFn(abrirVisorConPin);
   const nombre = alcance?.startsWith("monitor:")
     ? `Monitor ${alcance.slice(-1).toUpperCase()}`
     : alcance === "carrusel:1"
       ? "Carrusel MP-04 → MP-05"
+      : alcance === "carrusel:2"
+        ? "Carrusel MP-06 → MP-07"
       : `Visor ${maquina}`;
   const { mutate, isPending, data, isError } = useMutation({
     mutationFn: (valor: string) => abrir({ data: { alcance: alcance ?? "", pin: valor } }),
@@ -51,16 +56,16 @@ export function VisorBloqueado({
   }
 
   return (
-    <Marco titulo={`${nombre} · Ingrese el PIN`}>
+    <Marco titulo={`${nombre} · Ingrese el ${esCarrusel ? "NIP de 4 dígitos" : "PIN"}`}>
       <form
         className="mx-auto mt-6 flex max-w-xs flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (pin && !isPending) mutate(pin);
+          if (pinValido && !isPending) mutate(pin);
         }}
       >
         <Label htmlFor="visor-pin" className="sr-only">
-          PIN de acceso
+          {esCarrusel ? "NIP de 4 dígitos" : "PIN de acceso"}
         </Label>
         <Input
           id="visor-pin"
@@ -68,15 +73,15 @@ export function VisorBloqueado({
           inputMode="numeric"
           autoComplete="off"
           autoFocus
-          maxLength={8}
+          maxLength={esCarrusel ? 4 : 8}
           value={pin}
-          onChange={(e) => setPin(e.target.value.replace(/\s/g, ""))}
+          onChange={(e) => setPin(esCarrusel ? e.target.value.replace(/\D/g, "").slice(0, 4) : e.target.value.replace(/\s/g, ""))}
           aria-invalid={!!aviso}
           aria-describedby={aviso ? "visor-pin-aviso" : undefined}
           placeholder="••••"
           className="h-14 text-center font-mono text-2xl tracking-widest md:text-2xl"
         />
-        <Button type="submit" className="h-12 text-base" disabled={!pin || isPending}>
+        <Button type="submit" className="h-12 text-base" disabled={!pinValido || isPending}>
           {isPending ? "Verificando…" : "Abrir visor"}
         </Button>
         {aviso && (
@@ -86,7 +91,7 @@ export function VisorBloqueado({
         )}
       </form>
       <p className="mt-5 text-sm text-muted-foreground">
-        {alcance === "carrusel:1" ? "Use el NIP del Monitor A registrado en Configuración." : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
+        {esCarrusel ? `Use el NIP de cuatro dígitos del Monitor ${alcance === "carrusel:1" ? "A" : "B"} registrado en Configuración.` : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
       </p>
     </Marco>
   );

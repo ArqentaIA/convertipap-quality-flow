@@ -1,4 +1,15 @@
 import { VISION_CAROUSELS } from "@/lib/operator-vision-carousel";
+import { z } from "zod";
+
+/** Solo los carruseles 1/2 requieren exactamente cuatro dígitos; otros visores conservan su validación. */
+export const pinVisorSchema = z.object({
+  alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab]|carrusel:[12])$/),
+  pin: z.string().trim().min(1).max(8),
+}).superRefine(({ alcance, pin }, ctx) => {
+  if (alcance.startsWith("carrusel:") && !/^\d{4}$/.test(pin)) {
+    ctx.addIssue({ code: "custom", path: ["pin"], message: "Ingrese un NIP de cuatro dígitos." });
+  }
+});
 
 export const VISOR_BASE = "https://www.convertipap.site";
 /** Mensaje con el que el servidor rechaza un visor sin clave válida ni sesión. */
@@ -23,14 +34,14 @@ export function parseClaveVisor(value: unknown): string | undefined {
   return typeof value === "string" && /^[kp][0-9a-f]{32}$/.test(value) ? value : undefined;
 }
 
-/** Alcance cuyo PIN está en Configuración: la máquina o el monitor. El carrusel 1 reutiliza el NIP del Monitor A. */
+/** Los carruseles 1/2 reutilizan el NIP del Monitor A/B respectivamente. */
 export function alcanceConPin(s: {
   maquina: string;
   auto?: "1" | undefined;
   v?: "a" | "b" | undefined;
   carrusel?: string | undefined;
 }): string | undefined {
-  if (s.carrusel) return s.carrusel === "1" ? "carrusel:1" : undefined;
+  if (s.carrusel) return s.carrusel === "1" || s.carrusel === "2" ? `carrusel:${s.carrusel}` : undefined;
   return s.auto ? `monitor:${s.v ?? "a"}` : `maquina:${s.maquina}`;
 }
 
@@ -67,9 +78,9 @@ export function guardarClave(alcance: string, clave: string, ahora = Date.now())
   }
 }
 
-/** Máquinas y monitores piden PIN; solo los carruseles 2 y 3 tienen enlace con clave. */
+/** Máquinas, monitores y carruseles 1/2 piden PIN; solo el carrusel 3 tiene enlace con clave. */
 export function tieneEnlaceConClave(alcance: string): boolean {
-  return alcance !== "carrusel:1" && alcance.startsWith("carrusel:") && Object.hasOwn(VISOR_ALCANCES, alcance);
+  return alcance === "carrusel:3" && Object.hasOwn(VISOR_ALCANCES, alcance);
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

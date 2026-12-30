@@ -49,7 +49,8 @@ async function leerPines(): Promise<Record<string, string>> {
   return Object.fromEntries([
     ...(codigos.data ?? []).map((c) => [`maquina:${codigoDe.get(c.maquina_id)}`, c.access_code]),
     ...(monitores.data ?? []).map((m) => [`monitor:${m.monitor_id}`, m.access_code]),
-    ...(monitores.data ?? []).filter((m) => m.monitor_id === "a").map((m) => ["carrusel:1", m.access_code]),
+    ...(monitores.data ?? []).filter((m) => m.monitor_id === "a" || m.monitor_id === "b")
+      .map((m) => [`carrusel:${m.monitor_id === "a" ? "1" : "2"}`, m.access_code]),
   ]);
 }
 

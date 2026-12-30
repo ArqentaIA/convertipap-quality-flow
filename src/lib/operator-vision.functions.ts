@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { parseClaveVisor } from "@/lib/visor-enlace";
+import { parseClaveVisor, pinVisorSchema } from "@/lib/visor-enlace";
 
 /**
  * Datos en tiempo real para la pantalla kiosko "Operator Vision".
@@ -34,12 +34,7 @@ export const getOperatorVisionData = createServerFn({ method: "GET" })
 /** Canjea el PIN de Configuración por el acceso de esa pantalla. Público: el PIN es la credencial. */
 export const abrirVisorConPin = createServerFn({ method: "POST" })
   .inputValidator((input: { alcance: string; pin: string }) =>
-    z
-      .object({
-        alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab]|carrusel:1)$/),
-        pin: z.string().trim().min(1).max(8),
-      })
-      .parse(input),
+    pinVisorSchema.parse(input),
   )
   .handler(async ({ data }) => {
     const { canjearPinVisor } = await import("./visor-enlace.server");
