@@ -22,7 +22,7 @@ import { useOperatorVisionRealtime } from "@/hooks/use-operator-vision-realtime"
 import { useShiftTick } from "@/hooks/useCurrentShift";
 import logoConvertipap from "@/assets/logo-convertipap.png";
 import { useAuth } from "@/lib/auth";
-import { VISOR_SIN_ACCESO, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor } from "@/lib/visor-enlace";
+import { VISOR_LATIDO_MS, VISOR_SIN_ACCESO, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor } from "@/lib/visor-enlace";
 import { VisorBloqueado } from "@/components/visor/VisorBloqueado";
 import { getEstadoOficial } from "@/lib/qc-estado-oficial";
 import { exportarHistorialVisor } from "@/lib/operator-vision-export";
@@ -534,8 +534,17 @@ function OperatorVisionPage() {
   // Acceso obtenido con el PIN de Configuración; el enlace con clave tiene prioridad.
   const alcance = alcanceConPin({ maquina, auto, v, carrusel });
   const [clavePin, setClavePin] = useState<{ alcance: string; clave: string } | null>(null);
-  const acceso =
-    clave ?? (clavePin && clavePin.alcance === alcance ? clavePin.clave : leerClaveGuardada(alcance));
+  // Se lee una vez por visor: abierto no caduca; solo se vuelve a pedir al apagar o cerrar.
+  const claveGuardada = useMemo(() => leerClaveGuardada(alcance), [alcance]);
+  const accesoPin = clavePin && clavePin.alcance === alcance ? clavePin.clave : claveGuardada;
+  const acceso = clave ?? accesoPin;
+  useEffect(() => {
+    if (!alcance || !accesoPin) return;
+    const latido = () => guardarClave(alcance, accesoPin);
+    latido();
+    const id = setInterval(latido, VISOR_LATIDO_MS);
+    return () => clearInterval(id);
+  }, [alcance, accesoPin]);
 
   // Modo auto-rotación (pantallas TV/kiosko): cada `t` segundos cambia a la
   // siguiente máquina del ciclo. La variante "b" inicia desfasada respecto a
@@ -917,7 +926,6 @@ function OperatorVisionPage() {
         alcance={alcance}
         onAbierto={(nueva) => {
           if (!alcance) return;
-          guardarClave(alcance, nueva);
           setClavePin({ alcance, clave: nueva });
           // Quita del enlace una clave que ya no sirve.
           if (clave) navigate({ to: "/operator-vision", search: ({ clave: _c, ...resto }) => ({ ...resto, maquina }), replace: true });

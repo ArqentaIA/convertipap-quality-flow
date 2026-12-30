@@ -1,14 +1,16 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VISOR_ALCANCES, VISOR_SIN_ACCESO, alcancesDeMaquina, type ResultadoPinVisor } from "@/lib/visor-enlace";
+import { VISOR_ALCANCES, VISOR_SIN_ACCESO, alcancesDeMaquina, tieneEnlaceConClave, type ResultadoPinVisor } from "@/lib/visor-enlace";
 
 export function claveDeAlcance(secreto: string, alcance: string): string {
   return "k" + createHmac("sha256", secreto).update(alcance).digest("hex").slice(0, 32);
 }
 
 export function claveAbreMaquina(secreto: string, clave: string, maquina: string): boolean {
-  return alcancesDeMaquina(maquina).some((alcance) => iguales(claveDeAlcance(secreto, alcance), clave));
+  return alcancesDeMaquina(maquina)
+    .filter(tieneEnlaceConClave)
+    .some((alcance) => iguales(claveDeAlcance(secreto, alcance), clave));
 }
 
 function iguales(a: string, b: string): boolean {
@@ -119,5 +121,5 @@ export async function autorizarVisor(maquina: string, clave: string | undefined)
 
 export async function clavesDeEnlaces(): Promise<Record<string, string>> {
   const secreto = await leerSecreto();
-  return Object.fromEntries(Object.keys(VISOR_ALCANCES).map((a) => [a, claveDeAlcance(secreto, a)]));
+  return Object.fromEntries(Object.keys(VISOR_ALCANCES).filter(tieneEnlaceConClave).map((a) => [a, claveDeAlcance(secreto, a)]));
 }

@@ -693,7 +693,6 @@ type MaquinaRow = { id: string; codigo: string; nombre: string; access_code: str
 const MAQUINAS_CON_VISOR = ["MP-01", "MP-04", "MP-05", "MP-06", "MP-07"] as const;
 
 function MachineAccessCodesCard() {
-  const { data: claves } = useClavesVisores(true);
   const qc = useQueryClient();
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
@@ -734,7 +733,7 @@ function MachineAccessCodesCard() {
     <Card
       icon={Monitor}
       title="Códigos de acceso · Pantallas Operativas"
-      desc="El enlace copiado ya incluye su clave y abre directo. Si la pantalla se abre sin ella, pide este PIN una sola vez; al cambiarlo, vuelve a pedirlo."
+      desc="La pantalla pide este PIN cada vez que se abre y queda abierta hasta que se apague o se cierre. Al cambiarlo, vuelve a pedirlo."
     >
       {isLoading && (
         <div className="text-xs text-muted-foreground">Cargando máquinas…</div>
@@ -790,14 +789,14 @@ function MachineAccessCodesCard() {
                 <div className="mt-1 flex items-center gap-1.5 pl-[66px]">
                   <code
                     className="flex-1 truncate font-mono text-[10px] text-muted-foreground"
-                    title={enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`])}
+                    title={enlaceVisor(`maquina=${m.codigo}`, undefined)}
                   >
-                    {enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`])}
+                    {enlaceVisor(`maquina=${m.codigo}`, undefined)}
                   </code>
                   <button
                     type="button"
                     onClick={async () => {
-                      const url = enlaceVisor(`maquina=${m.codigo}`, claves?.[`maquina:${m.codigo}`]);
+                      const url = enlaceVisor(`maquina=${m.codigo}`, undefined);
                       try {
                         await navigator.clipboard.writeText(url);
                         toast.success(`URL ${m.codigo} copiada`);
@@ -823,7 +822,7 @@ function MachineAccessCodesCard() {
       <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
-          Mantén estos enlaces confidenciales: quien los tenga puede ver el visor sin iniciar sesión.
+          Mantén estos PIN confidenciales: quien los tenga puede ver el visor sin iniciar sesión.
         </span>
       </div>
     </Card>
@@ -915,7 +914,7 @@ function MonitorUrlsCard() {
     <Card
       icon={Monitor}
       title="URLs de monitores · Rotación automática"
-      desc="La URL copiada ya incluye su clave y abre directo; sin ella, la pantalla pide este PIN una sola vez. Cambio de máquina cada 60 s."
+      desc="La URL copiada ya incluye su clave y abre directo; sin ella, la pantalla pide este PIN cada vez que se abre. Cambio de máquina cada 60 s."
     >
       {isLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
       {error && (

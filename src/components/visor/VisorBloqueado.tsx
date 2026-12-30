@@ -33,7 +33,7 @@ export function VisorBloqueado({
     ? "No se pudo verificar el PIN. Revise la conexión e intente de nuevo."
     : data && !data.ok
       ? data.motivo === "bloqueado"
-        ? "Demasiados intentos. Espere 15 minutos; si continúa, pida a un administrador el enlace con clave."
+        ? "Demasiados intentos. Espere 15 minutos; si continúa, inicie sesión con un usuario de la planta."
         : "PIN incorrecto. Verifique el PIN de esta pantalla en Configuración."
       : null;
 
@@ -84,7 +84,7 @@ export function VisorBloqueado({
         )}
       </form>
       <p className="mt-5 text-sm text-muted-foreground">
-        Es el PIN registrado en Configuración. Se pide una sola vez en esta pantalla.
+        Es el PIN registrado en Configuración. Se pide cada vez que se abre esta pantalla.
       </p>
     </Marco>
   );

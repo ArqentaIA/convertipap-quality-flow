@@ -39,23 +39,37 @@ export type ResultadoPinVisor =
   | { ok: false; motivo: "incorrecto" | "bloqueado" };
 
 const almacen = (alcance: string) => `visor_pin:${alcance}`;
+/** Sin señales de vida por este tiempo, la pantalla se apagó o se cerró: se pide el PIN otra vez. */
+export const VISOR_AUSENCIA_MS = 2 * 60_000;
+export const VISOR_LATIDO_MS = 20_000;
 
-/** La pantalla recuerda el acceso obtenido con PIN; deja de servir si el PIN cambia. */
-export function leerClaveGuardada(alcance: string | undefined): string | undefined {
+/**
+ * Acceso con PIN de esta sesión del navegador. sessionStorage se borra al cerrarlo; la hora del
+ * último latido cubre los navegadores que restauran la pestaña después de un apagado.
+ */
+export function leerClaveGuardada(alcance: string | undefined, ahora = Date.now()): string | undefined {
   if (!alcance) return undefined;
   try {
-    return parseClaveVisor(localStorage.getItem(almacen(alcance)));
+    const [clave, visto] = (sessionStorage.getItem(almacen(alcance)) ?? "").split("|");
+    if (!(Math.abs(ahora - Number(visto)) <= VISOR_AUSENCIA_MS)) return undefined;
+    return parseClaveVisor(clave);
   } catch {
     return undefined;
   }
 }
 
-export function guardarClave(alcance: string, clave: string): void {
+/** Guarda el acceso; se repite como latido mientras el visor sigue abierto. */
+export function guardarClave(alcance: string, clave: string, ahora = Date.now()): void {
   try {
-    localStorage.setItem(almacen(alcance), clave);
+    sessionStorage.setItem(almacen(alcance), `${clave}|${ahora}`);
   } catch {
     /* sin almacenamiento: vale hasta recargar */
   }
+}
+
+/** Las máquinas siempre piden su PIN; solo monitores y carruseles tienen enlace con clave. */
+export function tieneEnlaceConClave(alcance: string): boolean {
+  return !alcance.startsWith("maquina:");
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

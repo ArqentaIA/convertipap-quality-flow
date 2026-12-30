@@ -86,14 +86,14 @@ function OperatorVisionUrls() {
             <h3 className="text-sm font-semibold text-foreground">Operator Vision · Pantalla operativa</h3>
             <p className="text-xs text-muted-foreground">
               URL dedicada por máquina para mostrar producción y calidad en tiempo real en TV/kiosko.
-              {isAdmin ? " Cada enlace incluye su clave; manténgalo confidencial." : " El enlace para TV lo entrega un administrador."}
+              {isAdmin ? " La pantalla pide el PIN de la máquina cada vez que se abre." : " El enlace para TV lo entrega un administrador."}
             </p>
           </div>
         </div>
 
         <div className="space-y-2">
           {maquinasVisibles.map((maq) => {
-            const url = enlaceVisor(`maquina=${maq}`, claves?.[`maquina:${maq}`]);
+            const url = enlaceVisor(`maquina=${maq}`, undefined);
             const internalUrl = `/operator-vision?maquina=${maq}`;
             const pin = codeByMaq.get(maq) ?? null;
             const visible = reveal[maq] ?? false;
@@ -154,7 +154,6 @@ function OperatorVisionUrls() {
                 {isAdmin && (
                   <button
                     type="button"
-                    disabled={!claves}
                     onClick={() => copy(url, `URL ${maq}`)}
                     className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
                     title="Copiar URL"
