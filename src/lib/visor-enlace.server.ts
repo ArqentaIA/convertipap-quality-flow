@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VISOR_ALCANCES, VISOR_SIN_ACCESO, alcancesDeMaquina, tieneEnlaceConClave, type ResultadoPinVisor } from "@/lib/visor-enlace";
+import { VISOR_ALCANCES, VISOR_SIN_ACCESO, alcancesDeMaquina, pinesDeAccesos, tieneEnlaceConClave, type ResultadoPinVisor } from "@/lib/visor-enlace";
 
 export function claveDeAlcance(secreto: string, alcance: string): string {
   return "k" + createHmac("sha256", secreto).update(alcance).digest("hex").slice(0, 32);
@@ -48,9 +48,7 @@ async function leerPines(): Promise<Record<string, string>> {
   const codigoDe = new Map((maqs.data ?? []).map((m) => [m.id, m.codigo]));
   return Object.fromEntries([
     ...(codigos.data ?? []).map((c) => [`maquina:${codigoDe.get(c.maquina_id)}`, c.access_code]),
-    ...(monitores.data ?? []).map((m) => [`monitor:${m.monitor_id}`, m.access_code]),
-    ...(monitores.data ?? []).filter((m) => m.monitor_id === "a" || m.monitor_id === "b")
-      .map((m) => [`carrusel:${m.monitor_id === "a" ? "1" : "2"}`, m.access_code]),
+    ...Object.entries(pinesDeAccesos(monitores.data ?? [])),
   ]);
 }
 

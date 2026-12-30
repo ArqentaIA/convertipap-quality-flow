@@ -1,5 +1,10 @@
 # Roadmap
 
+## NIP independientes de Visor 1 y Visor 2
+- [x] Separar los registros de Visor 1/2 y restaurar NIP anteriores de A/B sin tocar máquinas ni Visor 3.
+- [x] 29 pruebas aprobadas; navegador sin sesión verifica Visor 1/2 y Monitor A/B: rechazan NIP del otro grupo, abren con el propio, conservan al recargar y piden al reabrir. Pantallas físicas y Configuración con sesión no comprobadas.
+- [ ] Publicar la separación para que el sitio de planta use los NIP propios (espera publicación del Ing. Óscar).
+
 ## Edición sin límite y celdas auditadas
 - [x] Retirar 36 h en bobina madre de Control de Calidad, Cortes e importadas; conservar 36 h en fuera de turno, permisos, motivos y concurrencia.
 - [x] Marcar datos auditados, incluidos anteriores, en pantalla y Excel; agrupar eventos por rollo para no mezclar correcciones autorizadas en lote.

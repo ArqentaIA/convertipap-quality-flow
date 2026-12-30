@@ -91,7 +91,7 @@ export function VisorBloqueado({
         )}
       </form>
       <p className="mt-5 text-sm text-muted-foreground">
-        {esCarrusel ? `Use el NIP de cuatro dígitos del Monitor ${alcance === "carrusel:1" ? "A" : "B"} registrado en Configuración.` : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
+        {esCarrusel ? `Use el NIP propio de cuatro dígitos de Visor ${alcance === "carrusel:1" ? "1" : "2"} registrado en Configuración; es independiente de los monitores A/B.` : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
       </p>
     </Marco>
   );

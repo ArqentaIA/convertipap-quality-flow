@@ -838,7 +838,7 @@ const MONITORES = [
   { id: "b", label: "Monitor B", inicio: "MP-06" },
 ] as const;
 
-/** NIP vigentes de los monitores A/B; los carruseles 1/2 usan los mismos. */
+/** NIP protegidos de monitores y carruseles, guardados en registros independientes. */
 function useNipsMonitores() {
   return useQuery({
     queryKey: ["monitor-access-codes"],
@@ -860,8 +860,7 @@ function CarouselUrlsCard() {
       <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto</h3>
       {Object.entries(VISION_CAROUSELS).map(([id, machines]) => {
         const conNip = id === "1" || id === "2";
-        const monitor = id === "1" ? "a" : "b";
-        const nip = nips.data?.get(monitor);
+        const nip = nips.data?.get(`carrusel:${id}`);
         const url = enlaceVisor(`carrusel=${id}`, conNip ? undefined : claves?.[`carrusel:${id}`]);
         return (
           <div key={id} className="space-y-1 border-b border-border pb-3">
@@ -872,7 +871,7 @@ function CarouselUrlsCard() {
                 {nip ? (
                   <strong className="font-mono text-sm tracking-widest text-foreground">{nip}</strong>
                 ) : nips.isLoading ? "Cargando…" : nips.error ? "no se pudo cargar" : "sin registrar"}
-                {" · "}es el mismo del Monitor {monitor.toUpperCase()}; se pide en cada nueva apertura.
+                {" · "}propio de este visor; se pide en cada nueva apertura. No cambia el NIP de los monitores A/B.
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">Acceso con clave en el enlace.</p>

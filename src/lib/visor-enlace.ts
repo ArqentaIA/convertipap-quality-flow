@@ -34,7 +34,16 @@ export function parseClaveVisor(value: unknown): string | undefined {
   return typeof value === "string" && /^[kp][0-9a-f]{32}$/.test(value) ? value : undefined;
 }
 
-/** Los carruseles 1/2 reutilizan el NIP del Monitor A/B respectivamente. */
+/** Registros independientes para monitores y carruseles, sin heredar NIP entre ellos. */
+export function pinesDeAccesos(rows: readonly { monitor_id: string; access_code: string }[]): Record<string, string> {
+  return Object.fromEntries(rows.flatMap((r) => {
+    if (r.monitor_id === "a" || r.monitor_id === "b") return [[`monitor:${r.monitor_id}`, r.access_code]];
+    if (r.monitor_id === "carrusel:1" || r.monitor_id === "carrusel:2") return [[r.monitor_id, r.access_code]];
+    return [];
+  }));
+}
+
+/** Los carruseles 1/2 solicitan su propio NIP. */
 export function alcanceConPin(s: {
   maquina: string;
   auto?: "1" | undefined;

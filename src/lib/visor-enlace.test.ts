@@ -4,10 +4,34 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => undefined }));
 
 import { claveAbreMaquina, claveDeAlcance, claveDePin, clavePinAbreMaquina } from "./visor-enlace.server";
-import { VISOR_AUSENCIA_MS, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor, pinVisorSchema } from "./visor-enlace";
+import { VISOR_AUSENCIA_MS, alcanceConPin, guardarClave, leerClaveGuardada, parseClaveVisor, pinVisorSchema, pinesDeAccesos } from "./visor-enlace";
 
 describe("Clave dentro del enlace del visor", () => {
   const s = "secreto-de-prueba";
+  it("Visor 1 conserva su NIP propio al restaurar o cambiar Monitor A", () => {
+    const pines = pinesDeAccesos([
+      { monitor_id: "a", access_code: "1111" },
+      { monitor_id: "carrusel:1", access_code: "5837" },
+    ]);
+    expect(pines).toEqual({ "monitor:a": "1111", "carrusel:1": "5837" });
+    const clave = claveDePin(s, "carrusel:1", "5837");
+    expect(clavePinAbreMaquina(s, clave, "MP-04", { ...pines, "monitor:a": "1234" })).toBe(true);
+    expect(clavePinAbreMaquina(s, claveDePin(s, "carrusel:1", "1111"), "MP-04", pines)).toBe(false);
+  });
+  it("Visor 2 conserva su NIP propio al restaurar o cambiar Monitor B", () => {
+    const pines = pinesDeAccesos([
+      { monitor_id: "b", access_code: "2222" },
+      { monitor_id: "carrusel:2", access_code: "9264" },
+    ]);
+    expect(pines).toEqual({ "monitor:b": "2222", "carrusel:2": "9264" });
+    const clave = claveDePin(s, "carrusel:2", "9264");
+    expect(clavePinAbreMaquina(s, clave, "MP-06", { ...pines, "monitor:b": "1234" })).toBe(true);
+    expect(clavePinAbreMaquina(s, claveDePin(s, "carrusel:2", "2222"), "MP-06", pines)).toBe(false);
+  });
+  it("no hereda NIP de monitores si falta el registro propio del carrusel", () => {
+    expect(pinesDeAccesos([{ monitor_id: "a", access_code: "1111" }, { monitor_id: "b", access_code: "2222" }]))
+      .toEqual({ "monitor:a": "1111", "monitor:b": "2222" });
+  });
   it.each(["1", "2"])("el enlace antiguo del carrusel %s no evita el NIP", (id) => {
     const c1 = claveDeAlcance(s, `carrusel:${id}`);
     expect(["MP-04", "MP-05", "MP-06", "MP-01", "MP-10"].map((m) => claveAbreMaquina(s, c1, m)))
@@ -19,14 +43,14 @@ describe("Clave dentro del enlace del visor", () => {
     expect(claveAbreMaquina(s, clave, excluida!)).toBe(false);
     expect(alcanceConPin({ maquina: permitida!, auto: "1", carrusel: id })).toBeUndefined();
   });
-  it("el NIP del carrusel 1 abre solo MP-04 y MP-05 y se invalida al cambiar NIP A", () => {
+  it("el NIP del carrusel 1 abre solo MP-04 y MP-05 y se invalida al cambiar su NIP", () => {
     const c = claveDePin(s, "carrusel:1", "1111");
     expect(["MP-04", "MP-05", "MP-01", "MP-06", "MP-07", "MP-10"].map((m) =>
       clavePinAbreMaquina(s, c, m, { "carrusel:1": "1111" })))
       .toEqual([true, true, false, false, false, false]);
     expect(clavePinAbreMaquina(s, c, "MP-04", { "carrusel:1": "2222" })).toBe(false);
   });
-  it("el NIP B del carrusel 2 abre solo MP-06 y MP-07 y se invalida al cambiarlo", () => {
+  it("el NIP propio del carrusel 2 abre solo MP-06 y MP-07 y se invalida al cambiarlo", () => {
     const c = claveDePin(s, "carrusel:2", "2222");
     expect(["MP-04", "MP-05", "MP-01", "MP-06", "MP-07", "MP-10"].map((m) =>
       clavePinAbreMaquina(s, c, m, { "carrusel:2": "2222" })))
