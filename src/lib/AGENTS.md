@@ -1,4 +1,4 @@
 - Reports show stored Tensión RH, never legacy RH, via one shared rule; no history changes.
 - Tape position edits use batch RPC `pc_editar_cintas_corte_lote` (one transaction); unique position indexes forbid sequential swaps.
 - Tape ID SAP corrections go only through the batch RPC; a blank value keeps the stored ID so older clients cannot erase it.
-- Only carousel 3 visor links carry an HMAC key per scope; machines, monitors and carousels 1/2 (using A/B PINs with separate machine scopes) exchange the configured PIN for a PIN-bound key kept for the open browser session (`visor-enlace.server.ts`). Server authorization retains session/plant access as an alternative and rejects old machine/monitor/carousel 1/2 link keys, so links cannot bypass their PIN.
+- Only carousel visor links carry an HMAC key per scope; machines and monitors exchange the configured PIN for a PIN-bound key kept for the open browser session (`visor-enlace.server.ts`). Server authorization retains session/plant access as an alternative and rejects old machine/monitor link keys, so links cannot bypass their PIN.

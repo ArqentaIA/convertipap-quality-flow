@@ -23,14 +23,14 @@ export function parseClaveVisor(value: unknown): string | undefined {
   return typeof value === "string" && /^[kp][0-9a-f]{32}$/.test(value) ? value : undefined;
 }
 
-/** Alcance cuyo PIN está en Configuración: la máquina o el monitor. Carruseles 1 y 2 reutilizan el NIP de A/B. */
+/** Alcance cuyo PIN está en Configuración: la máquina o el monitor. Los carruseles no tienen PIN. */
 export function alcanceConPin(s: {
   maquina: string;
   auto?: "1" | undefined;
   v?: "a" | "b" | undefined;
   carrusel?: string | undefined;
 }): string | undefined {
-  if (s.carrusel) return s.carrusel === "1" || s.carrusel === "2" ? `carrusel:${s.carrusel}` : undefined;
+  if (s.carrusel) return undefined;
   return s.auto ? `monitor:${s.v ?? "a"}` : `maquina:${s.maquina}`;
 }
 
@@ -67,9 +67,9 @@ export function guardarClave(alcance: string, clave: string, ahora = Date.now())
   }
 }
 
-/** Máquinas y monitores piden PIN; solo el carrusel 3 tiene enlace con clave. */
+/** Máquinas y monitores piden PIN; solo los carruseles tienen enlace con clave. */
 export function tieneEnlaceConClave(alcance: string): boolean {
-  return alcance === "carrusel:3";
+  return alcance.startsWith("carrusel:") && Object.hasOwn(VISOR_ALCANCES, alcance);
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

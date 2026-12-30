@@ -46,21 +46,10 @@ async function leerPines(): Promise<Record<string, string>> {
   const fallo = maqs.error ?? codigos.error ?? monitores.error;
   if (fallo) throw new Error(fallo.message);
   const codigoDe = new Map((maqs.data ?? []).map((m) => [m.id, m.codigo]));
-  const pines = Object.fromEntries([
+  return Object.fromEntries([
     ...(codigos.data ?? []).map((c) => [`maquina:${codigoDe.get(c.maquina_id)}`, c.access_code]),
     ...(monitores.data ?? []).map((m) => [`monitor:${m.monitor_id}`, m.access_code]),
   ]);
-  return pinesConCarruseles(pines);
-}
-
-/** Reutiliza los NIP de A/B sin ampliar las máquinas autorizadas de cada carrusel. */
-export function pinesConCarruseles(pines: Record<string, string>): Record<string, string> {
-  const resultado = { ...pines };
-  for (const [carrusel, monitor] of [["1", "a"], ["2", "b"]] as const) {
-    const pin = pines[`monitor:${monitor}`];
-    if (pin) resultado[`carrusel:${carrusel}`] = pin;
-  }
-  return resultado;
 }
 
 /** Verifica el PIN con límite de intentos; solo los fallidos cuentan. */

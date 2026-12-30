@@ -842,13 +842,12 @@ function CarouselUrlsCard() {
   const { data: claves } = useClavesVisores(true);
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto · NIP en 1 y 2</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto · Clave en el enlace</h3>
       {Object.entries(VISION_CAROUSELS).map(([id, machines]) => {
-        const url = enlaceVisor(`carrusel=${id}`, id === "3" ? claves?.[`carrusel:${id}`] : undefined);
+        const url = enlaceVisor(`carrusel=${id}`, claves?.[`carrusel:${id}`]);
         return (
           <div key={id} className="space-y-1 border-b border-border pb-3">
             <div className="text-xs font-semibold text-foreground">Visor {id} · {machines.join(" → ")}</div>
-            <p className="text-xs text-muted-foreground">{id === "3" ? "Acceso con clave en el enlace." : `Solicita el NIP del Monitor ${id === "1" ? "A" : "B"} al abrirse nuevamente.`}</p>
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 break-all text-xs text-muted-foreground">{url}</code>
               <Button variant="outline" size="icon" title={`Copiar enlace del visor ${id}`} aria-label={`Copiar enlace del visor ${id}`} onClick={async () => {
