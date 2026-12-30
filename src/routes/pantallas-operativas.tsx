@@ -17,9 +17,9 @@ export const Route = createFileRoute("/pantallas-operativas")({
   head: () => ({
     meta: [
       { title: "Pantallas Operativas | Convertipap" },
-      { name: "description", content: "Enlaces y acceso con NIP a los visores y monitores operativos de Convertipap." },
+      { name: "description", content: "Enlaces de los visores y monitores operativos de Convertipap." },
       { property: "og:title", content: "Pantallas Operativas | Convertipap" },
-      { property: "og:description", content: "Enlaces y acceso con NIP a los visores y monitores operativos de Convertipap." },
+      { property: "og:description", content: "Enlaces de los visores y monitores operativos de Convertipap." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
