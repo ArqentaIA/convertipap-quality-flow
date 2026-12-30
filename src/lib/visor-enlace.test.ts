@@ -30,16 +30,28 @@ describe("Clave dentro del enlace del visor", () => {
   it("un enlace de máquina con clave ya no evita el PIN", () => {
     expect(claveAbreMaquina(s, claveDeAlcance(s, "maquina:MP-04"), "MP-04")).toBe(false);
   });
-  it("recargar conserva el acceso; tras un apagado se vuelve a pedir el PIN", () => {
+  it.each(["a", "b"])("el enlace anterior del monitor %s no evita el PIN", (id) => {
+    expect(claveAbreMaquina(s, claveDeAlcance(s, `monitor:${id}`), "MP-04")).toBe(false);
+  });
+  it.each(["a", "b"])("el PIN del monitor %s mantiene acceso durante la rotación", (id) => {
+    const alcance = `monitor:${id}`;
+    const pines = { [alcance]: "1234" };
+    const c = claveDePin(s, alcance, "1234");
+    expect(["MP-01", "MP-04", "MP-05", "MP-06", "MP-07"].map((m) => clavePinAbreMaquina(s, c, m, pines)))
+      .toEqual([true, true, true, true, true]);
+    expect(clavePinAbreMaquina(s, c, "MP-10", pines)).toBe(false);
+    expect(clavePinAbreMaquina(s, c, "MP-04", { [alcance]: "5678" })).toBe(false);
+  });
+  it.each(["maquina:MP-04", "monitor:a", "monitor:b"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
     const m = new Map<string, string>();
     vi.stubGlobal("sessionStorage", {
       getItem: (k: string) => m.get(k) ?? null,
       setItem: (k: string, v: string) => void m.set(k, v),
     });
-    const c = claveDePin(s, "maquina:MP-04", "1111");
-    guardarClave("maquina:MP-04", c, 1_000_000);
-    expect(leerClaveGuardada("maquina:MP-04", 1_000_000 + 5_000)).toBe(c);
-    expect(leerClaveGuardada("maquina:MP-04", 1_000_000 + VISOR_AUSENCIA_MS + 1)).toBeUndefined();
+    const c = claveDePin(s, alcance, "1111");
+    guardarClave(alcance, c, 1_000_000);
+    expect(leerClaveGuardada(alcance, 1_000_000 + 5_000)).toBe(c);
+    expect(leerClaveGuardada(alcance, 1_000_000 + VISOR_AUSENCIA_MS + 1)).toBeUndefined();
     vi.unstubAllGlobals();
   });
   it("cada pantalla pide el PIN de su máquina o monitor", () => {

@@ -67,9 +67,9 @@ export function guardarClave(alcance: string, clave: string, ahora = Date.now())
   }
 }
 
-/** Las máquinas siempre piden su PIN; solo monitores y carruseles tienen enlace con clave. */
+/** Máquinas y monitores piden PIN; solo los carruseles tienen enlace con clave. */
 export function tieneEnlaceConClave(alcance: string): boolean {
-  return !alcance.startsWith("maquina:");
+  return alcance.startsWith("carrusel:") && Object.hasOwn(VISOR_ALCANCES, alcance);
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

@@ -97,6 +97,7 @@
 - [ ] Espera respuesta: ocultarlo o no en la lista de captura de Tlaxcala (hoy TLX ve todo el catálogo).
 
 ## Visores con clave dentro del enlace
+- [x] Monitores A/B: NIP en cada nueva apertura, enlaces sin clave y antiguos sin bypass; navegador verifica NIP correcto, recarga, rotación real al minuto y cierre/nueva apertura. 89 pruebas aprobadas; sin cambios de producción ni publicación. Configuración no revisada con sesión.
 - [x] Clave en máquina, monitores y carruseles; probado sin sesión, con sesión IXT y rotación. Sin publicar.
 - [x] PIN de Configuración: la pantalla de máquina o monitor abierta sin clave lo pide en cada apertura (máquinas sin enlace con clave); límite de intentos; 5 máquinas y 2 monitores probados. Sin publicar.
-- [ ] Al publicar: teclear el PIN (o cargar el enlace con clave) en cada pantalla; los carruseles solo con enlace. Configuración no revisada en pantalla: solo abre con adgral.
+- [ ] Al publicar: teclear el PIN en máquinas y monitores A/B; los carruseles solo con enlace con clave. Configuración no revisada en pantalla: solo abre con adgral.

@@ -8,12 +8,21 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { enlaceVisor } from "@/lib/visor-enlace";
-import { useClavesVisores } from "@/hooks/use-enlaces-visor";
 import { useMaquinasVisibles } from "@/hooks/usePlantasPermitidas";
 
 export const Route = createFileRoute("/pantallas-operativas")({
   component: PantallasGate,
   ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Pantallas Operativas | Convertipap" },
+      { name: "description", content: "Enlaces y acceso con NIP a los visores y monitores operativos de Convertipap." },
+      { property: "og:title", content: "Pantallas Operativas | Convertipap" },
+      { property: "og:description", content: "Enlaces y acceso con NIP a los visores y monitores operativos de Convertipap." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 /** Máquinas que cuentan con visor Operator Vision. */
@@ -40,7 +49,6 @@ type MaqRow = { codigo: string; access_code: string | null };
 function OperatorVisionUrls() {
   const { hasRole } = useAuth();
   const isAdmin = hasRole("administrador");
-  const { data: claves } = useClavesVisores(isAdmin);
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   // Solo las máquinas permitidas al usuario dentro de la planta activa.
@@ -193,6 +201,7 @@ function OperatorVisionUrls() {
             <p className="text-xs text-muted-foreground">
               Cada URL recorre las máquinas en distinto orden (nunca repiten la misma a la vez) y
               desplaza el contenido hacia arriba automáticamente. Cambio de máquina cada 60 s.
+              Solicita el NIP de Configuración en cada nueva apertura, sin iniciar sesión.
             </p>
           </div>
         </div>
@@ -202,7 +211,7 @@ function OperatorVisionUrls() {
             { id: "a", label: "Monitor A", inicio: "MP-01" },
             { id: "b", label: "Monitor B", inicio: "MP-06" },
           ] as const).map((m) => {
-            const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, claves?.[`monitor:${m.id}`]);
+            const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, undefined);
             return (
               <div
                 key={m.id}

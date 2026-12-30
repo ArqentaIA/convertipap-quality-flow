@@ -867,7 +867,6 @@ function CarouselUrlsCard() {
 }
 
 function MonitorUrlsCard() {
-  const { data: claves } = useClavesVisores(true);
   const qc = useQueryClient();
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
@@ -914,7 +913,7 @@ function MonitorUrlsCard() {
     <Card
       icon={Monitor}
       title="URLs de monitores · Rotación automática"
-      desc="La URL copiada ya incluye su clave y abre directo; sin ella, la pantalla pide este PIN cada vez que se abre. Cambio de máquina cada 60 s."
+      desc="Los monitores A y B solicitan su NIP cada vez que se abren de nuevo, sin iniciar sesión. Permanecen abiertos durante su uso. Cambio de máquina cada 60 s."
     >
       {isLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
       {error && (
@@ -922,7 +921,7 @@ function MonitorUrlsCard() {
       )}
       <div className="space-y-2">
         {MONITORES.map((m) => {
-          const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, claves?.[`monitor:${m.id}`]);
+          const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, undefined);
           const saved = data?.get(m.id) ?? "";
           const current = edits[m.id] ?? saved;
           const dirty = edits[m.id] !== undefined && edits[m.id] !== saved;

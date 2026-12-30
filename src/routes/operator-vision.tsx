@@ -531,13 +531,13 @@ function HeaderField({
 function OperatorVisionPage() {
   const { maquina, auto, v, t, carrusel, clave } = Route.useSearch();
   const navigate = useNavigate();
-  // Acceso obtenido con el PIN de Configuración; el enlace con clave tiene prioridad.
+  // Máquinas y monitores usan el PIN de Configuración; solo carruseles usan clave en el enlace.
   const alcance = alcanceConPin({ maquina, auto, v, carrusel });
   const [clavePin, setClavePin] = useState<{ alcance: string; clave: string } | null>(null);
   // Se lee una vez por visor: abierto no caduca; solo se vuelve a pedir al apagar o cerrar.
   const claveGuardada = useMemo(() => leerClaveGuardada(alcance), [alcance]);
   const accesoPin = clavePin && clavePin.alcance === alcance ? clavePin.clave : claveGuardada;
-  const acceso = clave ?? accesoPin;
+  const acceso = alcance ? accesoPin : clave;
   useEffect(() => {
     if (!alcance || !accesoPin) return;
     const latido = () => guardarClave(alcance, accesoPin);
