@@ -36,7 +36,7 @@ export const abrirVisorConPin = createServerFn({ method: "POST" })
   .inputValidator((input: { alcance: string; pin: string }) =>
     z
       .object({
-        alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab])$/),
+        alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab]|carrusel:[12])$/),
         pin: z.string().trim().min(1).max(8),
       })
       .parse(input),
