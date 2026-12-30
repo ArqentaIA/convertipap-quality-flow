@@ -21,7 +21,9 @@ export function VisorBloqueado({
   const abrir = useServerFn(abrirVisorConPin);
   const nombre = alcance?.startsWith("monitor:")
     ? `Monitor ${alcance.slice(-1).toUpperCase()}`
-    : `Visor ${maquina}`;
+    : alcance === "carrusel:1"
+      ? "Carrusel MP-04 → MP-05"
+      : `Visor ${maquina}`;
   const { mutate, isPending, data, isError } = useMutation({
     mutationFn: (valor: string) => abrir({ data: { alcance: alcance ?? "", pin: valor } }),
     onSuccess: (r) => {
@@ -84,7 +86,7 @@ export function VisorBloqueado({
         )}
       </form>
       <p className="mt-5 text-sm text-muted-foreground">
-        Es el PIN registrado en Configuración. Se pide cada vez que se abre esta pantalla.
+        {alcance === "carrusel:1" ? "Use el NIP del Monitor A registrado en Configuración." : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
       </p>
     </Marco>
   );

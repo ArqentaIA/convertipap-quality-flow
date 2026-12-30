@@ -100,8 +100,14 @@
 - [x] Monitores A/B: NIP en cada nueva apertura, enlaces sin clave y antiguos sin bypass; navegador verifica NIP correcto, recarga, rotación real al minuto y cierre/nueva apertura. 89 pruebas aprobadas; sin cambios de producción ni publicación. Configuración no revisada con sesión.
 - [x] Clave en máquina, monitores y carruseles; probado sin sesión, con sesión IXT y rotación. Sin publicar.
 - [x] PIN de Configuración: la pantalla de máquina o monitor abierta sin clave lo pide en cada apertura (máquinas sin enlace con clave); límite de intentos; 5 máquinas y 2 monitores probados. Sin publicar.
-- [ ] Al publicar: teclear el PIN en máquinas y monitores A/B; los carruseles solo con enlace con clave. Configuración no revisada en pantalla: solo abre con adgral.
+- [ ] Al publicar: teclear el PIN en máquinas y monitores A/B; carrusel 1 con NIP del Monitor A; carruseles 2/3 con enlace con clave. Configuración no revisada en pantalla: solo abre con adgral.
 
 ## Aclaración: NIP solo monitores A/B
 - [x] Retirar el cambio de NIP de carruseles 1/2; los tres conservan enlace con clave, sin tocar máquinas ni A/B.
 - [x] A/B probados sin sesión: NIP correcto, recarga y cierre/nueva apertura; tres carruseles sin formulario NIP. 20 pruebas aprobadas, incluidos enlaces válidos y límites por carrusel. Sin publicar ni probar televisiones físicas.
+
+## NIP carrusel MP-04 → MP-05
+- [x] Carrusel 1 reutiliza NIP A, sin acceso por enlace antiguo; carruseles 2/3 intactos.
+- [x] 21 pruebas automáticas aprobadas; campo activo, enlace antiguo sin bypass y regresión de A/B y MP-04 verificados.
+- [ ] Completar verificación de rotación real y nueva apertura.
+- [ ] Publicación pendiente para pantallas de planta.

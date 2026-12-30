@@ -8,16 +8,23 @@ import { VISOR_AUSENCIA_MS, alcanceConPin, guardarClave, leerClaveGuardada, pars
 
 describe("Clave dentro del enlace del visor", () => {
   const s = "secreto-de-prueba";
-  it("abre solo las máquinas de su propio enlace", () => {
+  it("el enlace antiguo del carrusel 1 no evita el NIP", () => {
     const c1 = claveDeAlcance(s, "carrusel:1");
     expect(["MP-04", "MP-05", "MP-06", "MP-01", "MP-10"].map((m) => claveAbreMaquina(s, c1, m)))
-      .toEqual([true, true, false, false, false]);
+      .toEqual([false, false, false, false, false]);
   });
-  it.each([["1", "MP-04", "MP-06"], ["2", "MP-06", "MP-04"], ["3", "MP-01", "MP-10"]])("carrusel %s conserva enlace y no pide NIP", (id, permitida, excluida) => {
+  it.each([["2", "MP-06", "MP-04"], ["3", "MP-01", "MP-10"]])("carrusel %s conserva enlace y no pide NIP", (id, permitida, excluida) => {
     const clave = claveDeAlcance(s, `carrusel:${id}`);
     expect(claveAbreMaquina(s, clave, permitida!)).toBe(true);
     expect(claveAbreMaquina(s, clave, excluida!)).toBe(false);
     expect(alcanceConPin({ maquina: permitida!, auto: "1", carrusel: id })).toBeUndefined();
+  });
+  it("el NIP del carrusel 1 abre solo MP-04 y MP-05 y se invalida al cambiar NIP A", () => {
+    const c = claveDePin(s, "carrusel:1", "1111");
+    expect(["MP-04", "MP-05", "MP-01", "MP-06", "MP-07", "MP-10"].map((m) =>
+      clavePinAbreMaquina(s, c, m, { "carrusel:1": "1111" })))
+      .toEqual([true, true, false, false, false, false]);
+    expect(clavePinAbreMaquina(s, c, "MP-04", { "carrusel:1": "2222" })).toBe(false);
   });
   it("rechaza una clave inventada o de otro secreto", () => {
     expect(claveAbreMaquina(s, "k" + "0".repeat(32), "MP-04")).toBe(false);
@@ -48,7 +55,7 @@ describe("Clave dentro del enlace del visor", () => {
     expect(clavePinAbreMaquina(s, c, "MP-10", pines)).toBe(false);
     expect(clavePinAbreMaquina(s, c, "MP-04", { [alcance]: "5678" })).toBe(false);
   });
-  it.each(["maquina:MP-04", "monitor:a", "monitor:b"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
+  it.each(["maquina:MP-04", "monitor:a", "monitor:b", "carrusel:1"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
     const m = new Map<string, string>();
     vi.stubGlobal("sessionStorage", {
       getItem: (k: string) => m.get(k) ?? null,
@@ -63,6 +70,6 @@ describe("Clave dentro del enlace del visor", () => {
   it("cada pantalla pide el PIN de su máquina o monitor", () => {
     expect(alcanceConPin({ maquina: "MP-04" })).toBe("maquina:MP-04");
     expect(alcanceConPin({ maquina: "MP-06", auto: "1", v: "b" })).toBe("monitor:b");
-    expect(alcanceConPin({ maquina: "MP-04", auto: "1", carrusel: "1" })).toBeUndefined();
+    expect(alcanceConPin({ maquina: "MP-04", auto: "1", carrusel: "1" })).toBe("carrusel:1");
   });
 });
