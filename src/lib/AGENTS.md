@@ -1,5 +1,5 @@
 - Reports show stored Tensión RH, never legacy RH, via one shared rule; no history changes.
-- Carousel PINs use independent `carrusel:1`/`carrusel:2` rows in protected `monitor_access_codes`, never inherit `a`/`b`, so changing monitor PINs cannot change carousel access.
+- Carousel PINs use independent `carrusel:1`/`carrusel:2` rows in protected `monitor_access_codes`, never inherit `a`/`b`, because monitors have no PIN.
 - Tape position edits use batch RPC `pc_editar_cintas_corte_lote` (one transaction); unique position indexes forbid sequential swaps.
 - Tape ID SAP corrections go only through the batch RPC; a blank value keeps the stored ID so older clients cannot erase it.
-- Only non-PIN carousel visor links carry an HMAC key per scope; PIN-enabled carousels, machines and monitors exchange the configured PIN for a PIN-bound key kept for the open browser session (`visor-enlace.server.ts`). Server authorization retains session/plant access as an alternative and rejects old link keys for PIN-enabled scopes, so links cannot bypass their PIN.
+- Monitors A/B and non-PIN carousels open automatically through links with an HMAC key per scope, so unattended TVs need no input; PIN-enabled carousels and machines exchange the configured PIN for a PIN-bound key kept for the open browser session (`visor-enlace.server.ts`). Server authorization retains session/plant access as an alternative and rejects old link keys for PIN-enabled scopes, so links cannot bypass their PIN.

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { enlaceVisor } from "@/lib/visor-enlace";
+import { useClavesVisores } from "@/hooks/use-enlaces-visor";
 import { useMaquinasVisibles } from "@/hooks/usePlantasPermitidas";
 
 export const Route = createFileRoute("/pantallas-operativas")({
@@ -49,6 +50,7 @@ type MaqRow = { codigo: string; access_code: string | null };
 function OperatorVisionUrls() {
   const { hasRole } = useAuth();
   const isAdmin = hasRole("administrador");
+  const { data: claves, error: errorClaves } = useClavesVisores(isAdmin);
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   // Solo las máquinas permitidas al usuario dentro de la planta activa.
@@ -201,8 +203,9 @@ function OperatorVisionUrls() {
             <p className="text-xs text-muted-foreground">
               Cada URL recorre las máquinas en distinto orden (nunca repiten la misma a la vez) y
               desplaza el contenido hacia arriba automáticamente. Cambio de máquina cada 60 s.
-              Solicita el NIP de Configuración en cada nueva apertura, sin iniciar sesión.
+              Abren en automático con su enlace, sin NIP y sin iniciar sesión.
             </p>
+            {errorClaves && <p className="text-xs text-destructive">No se pudieron cargar los enlaces.</p>}
           </div>
         </div>
 
@@ -211,7 +214,8 @@ function OperatorVisionUrls() {
             { id: "a", label: "Monitor A", inicio: "MP-01" },
             { id: "b", label: "Monitor B", inicio: "MP-06" },
           ] as const).map((m) => {
-            const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, undefined);
+            const clave = claves?.[`monitor:${m.id}`];
+            const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, clave);
             return (
               <div
                 key={m.id}
@@ -220,13 +224,14 @@ function OperatorVisionUrls() {
                 <span className="inline-flex h-7 min-w-[72px] items-center justify-center rounded-md bg-primary/10 px-2 text-[11px] font-bold text-primary">
                   {m.label}
                 </span>
-                <code className="flex-1 truncate font-mono text-[11px] text-foreground" title={url}>
-                  {url}
+                <code className="flex-1 truncate font-mono text-[11px] text-foreground" title={clave ? url : undefined}>
+                  {clave ? url : "—"}
                 </code>
                 <button
                   type="button"
+                  disabled={!clave}
                   onClick={() => copy(url, `URL ${m.label}`)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
                   title="Copiar URL"
                 >
                   <Copy className="h-3.5 w-3.5" />

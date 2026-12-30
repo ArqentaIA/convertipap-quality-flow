@@ -531,7 +531,7 @@ function HeaderField({
 function OperatorVisionPage() {
   const { maquina, auto, v, t, carrusel, clave } = Route.useSearch();
   const navigate = useNavigate();
-  // Máquinas y monitores usan el PIN de Configuración; solo carruseles usan clave en el enlace.
+  // Máquinas y carruseles 1/2 piden PIN; monitores A/B y carrusel 3 usan la clave del enlace.
   const alcance = alcanceConPin({ maquina, auto, v, carrusel });
   const [clavePin, setClavePin] = useState<{ alcance: string; clave: string } | null>(null);
   // Se lee una vez por visor: abierto no caduca; solo se vuelve a pedir al apagar o cerrar.

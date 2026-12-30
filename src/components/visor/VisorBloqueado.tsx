@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { abrirVisorConPin } from "@/lib/operator-vision.functions";
 import { pinVisorSchema } from "@/lib/visor-enlace";
 
-/** Pantalla sin acceso: pide el PIN de Configuración de la máquina o del monitor. */
+/** Pantalla sin acceso: pide el PIN de Configuración de la máquina o del carrusel. */
 export function VisorBloqueado({
   maquina,
   alcance,
@@ -22,12 +22,10 @@ export function VisorBloqueado({
   const esCarrusel = alcance === "carrusel:1" || alcance === "carrusel:2";
   const pinValido = pinVisorSchema.safeParse({ alcance, pin }).success;
   const abrir = useServerFn(abrirVisorConPin);
-  const nombre = alcance?.startsWith("monitor:")
-    ? `Monitor ${alcance.slice(-1).toUpperCase()}`
-    : alcance === "carrusel:1"
-      ? "Carrusel MP-04 → MP-05"
-      : alcance === "carrusel:2"
-        ? "Carrusel MP-06 → MP-07"
+  const nombre = alcance === "carrusel:1"
+    ? "Carrusel MP-04 → MP-05"
+    : alcance === "carrusel:2"
+      ? "Carrusel MP-06 → MP-07"
       : `Visor ${maquina}`;
   const { mutate, isPending, data, isError } = useMutation({
     mutationFn: (valor: string) => abrir({ data: { alcance: alcance ?? "", pin: valor } }),
@@ -48,7 +46,7 @@ export function VisorBloqueado({
     return (
       <Marco titulo="Este visor necesita su enlace con clave">
         <p className="mt-3 text-base text-muted-foreground">
-          Pida a un administrador el enlace vigente del carrusel y ábralo en esta pantalla, o inicie sesión
+          Copie el enlace vigente desde Configuración y ábralo en esta pantalla, o inicie sesión
           con un usuario de la planta.
         </p>
       </Marco>
@@ -91,7 +89,7 @@ export function VisorBloqueado({
         )}
       </form>
       <p className="mt-5 text-sm text-muted-foreground">
-        {esCarrusel ? `Use el NIP propio de cuatro dígitos de Visor ${alcance === "carrusel:1" ? "1" : "2"} registrado en Configuración; es independiente de los monitores A/B.` : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
+        {esCarrusel ? `Use el NIP propio de cuatro dígitos de Visor ${alcance === "carrusel:1" ? "1" : "2"} registrado en Configuración.` : "Es el PIN registrado en Configuración."} Se pide cada vez que se abre esta pantalla.
       </p>
     </Marco>
   );

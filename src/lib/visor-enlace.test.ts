@@ -13,7 +13,7 @@ describe("Clave dentro del enlace del visor", () => {
       { monitor_id: "a", access_code: "1111" },
       { monitor_id: "carrusel:1", access_code: "5837" },
     ]);
-    expect(pines).toEqual({ "monitor:a": "1111", "carrusel:1": "5837" });
+    expect(pines).toEqual({ "carrusel:1": "5837" });
     const clave = claveDePin(s, "carrusel:1", "5837");
     expect(clavePinAbreMaquina(s, clave, "MP-04", { ...pines, "monitor:a": "1234" })).toBe(true);
     expect(clavePinAbreMaquina(s, claveDePin(s, "carrusel:1", "1111"), "MP-04", pines)).toBe(false);
@@ -23,14 +23,14 @@ describe("Clave dentro del enlace del visor", () => {
       { monitor_id: "b", access_code: "2222" },
       { monitor_id: "carrusel:2", access_code: "9264" },
     ]);
-    expect(pines).toEqual({ "monitor:b": "2222", "carrusel:2": "9264" });
+    expect(pines).toEqual({ "carrusel:2": "9264" });
     const clave = claveDePin(s, "carrusel:2", "9264");
     expect(clavePinAbreMaquina(s, clave, "MP-06", { ...pines, "monitor:b": "1234" })).toBe(true);
     expect(clavePinAbreMaquina(s, claveDePin(s, "carrusel:2", "2222"), "MP-06", pines)).toBe(false);
   });
   it("no hereda NIP de monitores si falta el registro propio del carrusel", () => {
     expect(pinesDeAccesos([{ monitor_id: "a", access_code: "1111" }, { monitor_id: "b", access_code: "2222" }]))
-      .toEqual({ "monitor:a": "1111", "monitor:b": "2222" });
+      .toEqual({});
   });
   it.each(["1", "2"])("el enlace antiguo del carrusel %s no evita el NIP", (id) => {
     const c1 = claveDeAlcance(s, `carrusel:${id}`);
@@ -82,19 +82,14 @@ describe("Clave dentro del enlace del visor", () => {
   it("un enlace de máquina con clave ya no evita el PIN", () => {
     expect(claveAbreMaquina(s, claveDeAlcance(s, "maquina:MP-04"), "MP-04")).toBe(false);
   });
-  it.each(["a", "b"])("el enlace anterior del monitor %s no evita el PIN", (id) => {
-    expect(claveAbreMaquina(s, claveDeAlcance(s, `monitor:${id}`), "MP-04")).toBe(false);
+  it.each(["a", "b"] as const)("el monitor %s nunca pide NIP y su enlace abre toda la rotación", (v) => {
+    const clave = claveDeAlcance(s, `monitor:${v}`);
+    expect(["MP-01", "MP-04", "MP-05", "MP-06", "MP-07"].map((m) => [alcanceConPin({ maquina: m, auto: "1", v }), claveAbreMaquina(s, clave, m)]))
+      .toEqual(Array(5).fill([undefined, true]));
+    expect(claveAbreMaquina(s, clave, "MP-10")).toBe(false);
+    expect(pinVisorSchema.safeParse({ alcance: `monitor:${v}`, pin: "1111" }).success).toBe(false);
   });
-  it.each(["a", "b"])("el PIN del monitor %s mantiene acceso durante la rotación", (id) => {
-    const alcance = `monitor:${id}`;
-    const pines = { [alcance]: "1234" };
-    const c = claveDePin(s, alcance, "1234");
-    expect(["MP-01", "MP-04", "MP-05", "MP-06", "MP-07"].map((m) => clavePinAbreMaquina(s, c, m, pines)))
-      .toEqual([true, true, true, true, true]);
-    expect(clavePinAbreMaquina(s, c, "MP-10", pines)).toBe(false);
-    expect(clavePinAbreMaquina(s, c, "MP-04", { [alcance]: "5678" })).toBe(false);
-  });
-  it.each(["maquina:MP-04", "monitor:a", "monitor:b", "carrusel:1", "carrusel:2"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
+  it.each(["maquina:MP-04", "carrusel:1", "carrusel:2"])("%s conserva acceso al recargar y pide PIN tras un apagado", (alcance) => {
     const m = new Map<string, string>();
     vi.stubGlobal("sessionStorage", {
       getItem: (k: string) => m.get(k) ?? null,
@@ -106,9 +101,8 @@ describe("Clave dentro del enlace del visor", () => {
     expect(leerClaveGuardada(alcance, 1_000_000 + VISOR_AUSENCIA_MS + 1)).toBeUndefined();
     vi.unstubAllGlobals();
   });
-  it("cada pantalla pide el PIN de su máquina o monitor", () => {
+  it("cada pantalla pide el PIN de su máquina o carrusel", () => {
     expect(alcanceConPin({ maquina: "MP-04" })).toBe("maquina:MP-04");
-    expect(alcanceConPin({ maquina: "MP-06", auto: "1", v: "b" })).toBe("monitor:b");
     expect(alcanceConPin({ maquina: "MP-04", auto: "1", carrusel: "1" })).toBe("carrusel:1");
     expect(alcanceConPin({ maquina: "MP-06", auto: "1", carrusel: "2" })).toBe("carrusel:2");
   });

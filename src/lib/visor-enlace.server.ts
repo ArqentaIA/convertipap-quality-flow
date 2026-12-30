@@ -36,7 +36,7 @@ export function clavePinAbreMaquina(
   });
 }
 
-/** PIN vigentes de Configuración, por alcance (máquina o monitor). */
+/** PIN vigentes de Configuración, por alcance (máquina o carrusel 1/2). */
 async function leerPines(): Promise<Record<string, string>> {
   const [maqs, codigos, monitores] = await Promise.all([
     supabaseAdmin.from("maquinas").select("id, codigo"),

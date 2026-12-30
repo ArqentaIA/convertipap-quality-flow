@@ -120,3 +120,7 @@
 ## NIP de cuatro dígitos en Visor 1 y Visor 2
 - [x] Ambos enlaces piden exactamente cuatro dígitos; Visor 1 usa A y Visor 2 B. No cambiar monitores ni máquinas individuales.
 - [x] Ambos verificados sin sesión: cuatro dígitos, NIP incorrecto rechazado, recarga, cierre/nueva apertura y rotación real al minuto. Campos de A/B y cinco máquinas conservados, Visor 3 sin NIP. 98 pruebas automáticas aprobadas; sin publicar ni probar televisiones físicas.
+
+## Monitores A/B sin NIP
+- [x] Monitores A/B abren en automático con la clave de su enlace; solo Visor 1/2 (y las máquinas individuales, sin cambios) piden NIP.
+- [ ] Publicar y colocar en las pantallas los enlaces completos de A/B.

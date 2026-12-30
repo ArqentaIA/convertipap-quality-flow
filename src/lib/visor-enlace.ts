@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** Solo los carruseles 1/2 requieren exactamente cuatro dígitos; otros visores conservan su validación. */
 export const pinVisorSchema = z.object({
-  alcance: z.string().regex(/^(maquina:MP-\d{2}|monitor:[ab]|carrusel:[12])$/),
+  alcance: z.string().regex(/^(maquina:MP-\d{2}|carrusel:[12])$/),
   pin: z.string().trim().min(1).max(8),
 }).superRefine(({ alcance, pin }, ctx) => {
   if (alcance.startsWith("carrusel:") && !/^\d{4}$/.test(pin)) {
@@ -34,16 +34,15 @@ export function parseClaveVisor(value: unknown): string | undefined {
   return typeof value === "string" && /^[kp][0-9a-f]{32}$/.test(value) ? value : undefined;
 }
 
-/** Registros independientes para monitores y carruseles, sin heredar NIP entre ellos. */
+/** NIP propios de los carruseles 1/2; los monitores A/B no usan NIP. */
 export function pinesDeAccesos(rows: readonly { monitor_id: string; access_code: string }[]): Record<string, string> {
   return Object.fromEntries(rows.flatMap((r) => {
-    if (r.monitor_id === "a" || r.monitor_id === "b") return [[`monitor:${r.monitor_id}`, r.access_code]];
     if (r.monitor_id === "carrusel:1" || r.monitor_id === "carrusel:2") return [[r.monitor_id, r.access_code]];
     return [];
   }));
 }
 
-/** Los carruseles 1/2 solicitan su propio NIP. */
+/** Máquinas y carruseles 1/2 piden NIP; monitores A/B y carrusel 3 abren solos con la clave del enlace. */
 export function alcanceConPin(s: {
   maquina: string;
   auto?: "1" | undefined;
@@ -51,7 +50,7 @@ export function alcanceConPin(s: {
   carrusel?: string | undefined;
 }): string | undefined {
   if (s.carrusel) return s.carrusel === "1" || s.carrusel === "2" ? `carrusel:${s.carrusel}` : undefined;
-  return s.auto ? `monitor:${s.v ?? "a"}` : `maquina:${s.maquina}`;
+  return s.auto ? undefined : `maquina:${s.maquina}`;
 }
 
 export type ResultadoPinVisor =
@@ -87,9 +86,9 @@ export function guardarClave(alcance: string, clave: string, ahora = Date.now())
   }
 }
 
-/** Máquinas, monitores y carruseles 1/2 piden PIN; solo el carrusel 3 tiene enlace con clave. */
+/** Monitores A/B y carrusel 3 abren en automático con la clave de su enlace, sin NIP. */
 export function tieneEnlaceConClave(alcance: string): boolean {
-  return alcance === "carrusel:3" && Object.hasOwn(VISOR_ALCANCES, alcance);
+  return alcance === "monitor:a" || alcance === "monitor:b" || alcance === "carrusel:3";
 }
 
 export function enlaceVisor(query: string, clave: string | undefined): string {

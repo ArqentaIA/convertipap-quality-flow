@@ -831,15 +831,15 @@ function MachineAccessCodesCard() {
 
 
 // ---------------------------------------------------------------------------
-// URLs de rotación automática (2 monitores) con PIN independiente de 4 dígitos.
+// URLs de rotación automática (2 monitores): abren solas con la clave del enlace, sin NIP.
 // ---------------------------------------------------------------------------
 const MONITORES = [
   { id: "a", label: "Monitor A", inicio: "MP-01" },
   { id: "b", label: "Monitor B", inicio: "MP-06" },
 ] as const;
 
-/** NIP protegidos de monitores y carruseles, guardados en registros independientes. */
-function useNipsMonitores() {
+/** NIP propios de los visores (carruseles) 1/2. */
+function useNipsVisores() {
   return useQuery({
     queryKey: ["monitor-access-codes"],
     queryFn: async () => {
@@ -853,7 +853,7 @@ function useNipsMonitores() {
 }
 
 function CarouselUrlsCard() {
-  const nips = useNipsMonitores();
+  const nips = useNipsVisores();
   const { data: claves } = useClavesVisores(true);
   return (
     <section className="space-y-3 border-t border-border pt-4">
@@ -871,7 +871,7 @@ function CarouselUrlsCard() {
                 {nip ? (
                   <strong className="font-mono text-sm tracking-widest text-foreground">{nip}</strong>
                 ) : nips.isLoading ? "Cargando…" : nips.error ? "no se pudo cargar" : "sin registrar"}
-                {" · "}propio de este visor; se pide en cada nueva apertura. No cambia el NIP de los monitores A/B.
+                {" · "}propio de este visor; se pide en cada nueva apertura.
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">Acceso con clave en el enlace.</p>
@@ -895,29 +895,7 @@ function CarouselUrlsCard() {
 }
 
 function MonitorUrlsCard() {
-  const qc = useQueryClient();
-  const [edits, setEdits] = useState<Record<string, string>>({});
-  const [reveal, setReveal] = useState<Record<string, boolean>>({});
-
-  const { data, isLoading, error } = useNipsMonitores();
-
-  const saveMutation = useMutation({
-    mutationFn: async ({ id, code }: { id: string; code: string }) => {
-      const { error: err } = await supabase
-        .from("monitor_access_codes")
-        .upsert({ monitor_id: id, access_code: code }, { onConflict: "monitor_id" });
-      if (err) throw err;
-    },
-    onSuccess: (_d, vars) => {
-      toast.success("Código actualizado");
-      setEdits((e) => {
-        const { [vars.id]: _omit, ...rest } = e;
-        return rest;
-      });
-      qc.invalidateQueries({ queryKey: ["monitor-access-codes"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
+  const { data: claves, isLoading, error } = useClavesVisores(true);
 
   async function copy(text: string, label: string) {
     try {
@@ -932,65 +910,33 @@ function MonitorUrlsCard() {
     <Card
       icon={Monitor}
       title="URLs de monitores · Rotación automática"
-      desc="Los monitores A y B solicitan su NIP cada vez que se abren de nuevo, sin iniciar sesión. Permanecen abiertos durante su uso. Cambio de máquina cada 60 s."
+      desc="Los monitores A y B abren en automático con su enlace, sin NIP y sin iniciar sesión. Cambio de máquina cada 60 s."
     >
       {isLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
       {error && (
-        <div className="text-xs text-destructive">No se pudieron cargar los códigos: {(error as Error).message}</div>
+        <div className="text-xs text-destructive">No se pudieron cargar los enlaces: {(error as Error).message}</div>
       )}
       <div className="space-y-2">
         {MONITORES.map((m) => {
-          const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, undefined);
-          const saved = data?.get(m.id) ?? "";
-          const current = edits[m.id] ?? saved;
-          const dirty = edits[m.id] !== undefined && edits[m.id] !== saved;
-          const visible = reveal[m.id] ?? false;
+          const clave = claves?.[`monitor:${m.id}`];
+          const url = enlaceVisor(`maquina=${m.inicio}&auto=1&v=${m.id}`, clave);
           return (
             <div key={m.id} className="rounded-md border border-border bg-background p-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-7 min-w-[84px] items-center justify-center rounded-md bg-primary/10 px-2 text-[11px] font-bold text-primary">
                   {m.label}
                 </span>
-                <code className="flex-1 truncate font-mono text-[11px] text-foreground" title={url}>
-                  {url}
+                <code className="flex-1 truncate font-mono text-[11px] text-foreground" title={clave ? url : undefined}>
+                  {clave ? url : "—"}
                 </code>
                 <button
                   type="button"
+                  disabled={!clave}
                   onClick={() => void copy(url, `URL ${m.label}`)}
-                  className="inline-flex h-8 items-center rounded-md border border-border bg-background px-2 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="inline-flex h-8 items-center rounded-md border border-border bg-background px-2 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
                   title="Copiar URL"
                 >
                   Copiar
-                </button>
-              </div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <span className="text-[11px] text-muted-foreground">PIN de acceso</span>
-                <input
-                  type={visible ? "text" : "password"}
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={current}
-                  onChange={(e) =>
-                    setEdits((prev) => ({ ...prev, [m.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))
-                  }
-                  placeholder="••••"
-                  className="h-8 w-24 rounded-md border border-input bg-background px-2 text-center font-mono text-sm tracking-widest text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                />
-                <button
-                  type="button"
-                  onClick={() => setReveal((r) => ({ ...r, [m.id]: !visible }))}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent"
-                  title={visible ? "Ocultar" : "Mostrar"}
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={!dirty || current.length !== 4 || saveMutation.isPending}
-                  onClick={() => saveMutation.mutate({ id: m.id, code: current })}
-                  className="inline-flex h-8 items-center gap-1 rounded-md bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40"
-                >
-                  <Lock className="h-3 w-3" /> Guardar
                 </button>
               </div>
             </div>
@@ -1001,7 +947,7 @@ function MonitorUrlsCard() {
         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           Cada monitor recorre las máquinas en distinto orden para no repetir la misma al mismo
-          tiempo. Mantén los enlaces confidenciales.
+          tiempo. Copia el enlace completo: incluye la clave que lo abre. Mantén los enlaces confidenciales.
         </span>
       </div>
     </Card>
