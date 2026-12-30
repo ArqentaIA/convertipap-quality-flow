@@ -838,18 +838,45 @@ const MONITORES = [
   { id: "b", label: "Monitor B", inicio: "MP-06" },
 ] as const;
 
+/** NIP vigentes de los monitores A/B; los carruseles 1/2 usan los mismos. */
+function useNipsMonitores() {
+  return useQuery({
+    queryKey: ["monitor-access-codes"],
+    queryFn: async () => {
+      const { data: rows, error: err } = await supabase
+        .from("monitor_access_codes")
+        .select("monitor_id, access_code");
+      if (err) throw err;
+      return new Map((rows ?? []).map((r) => [r.monitor_id, r.access_code]));
+    },
+  });
+}
+
 function CarouselUrlsCard() {
+  const nips = useNipsMonitores();
   const { data: claves } = useClavesVisores(true);
   return (
     <section className="space-y-3 border-t border-border pt-4">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Monitor className="h-4 w-4 text-primary" />Carruseles · 1 minuto</h3>
       {Object.entries(VISION_CAROUSELS).map(([id, machines]) => {
         const conNip = id === "1" || id === "2";
+        const monitor = id === "1" ? "a" : "b";
+        const nip = nips.data?.get(monitor);
         const url = enlaceVisor(`carrusel=${id}`, conNip ? undefined : claves?.[`carrusel:${id}`]);
         return (
           <div key={id} className="space-y-1 border-b border-border pb-3">
             <div className="text-xs font-semibold text-foreground">Visor {id} · {machines.join(" → ")}</div>
-            <p className="text-xs text-muted-foreground">{conNip ? `Solicita NIP de 4 dígitos del Monitor ${id === "1" ? "A" : "B"} en cada nueva apertura.` : "Acceso con clave en el enlace."}</p>
+            {conNip ? (
+              <p className="text-xs text-muted-foreground">
+                NIP de acceso:{" "}
+                {nip ? (
+                  <strong className="font-mono text-sm tracking-widest text-foreground">{nip}</strong>
+                ) : nips.isLoading ? "Cargando…" : nips.error ? "no se pudo cargar" : "sin registrar"}
+                {" · "}es el mismo del Monitor {monitor.toUpperCase()}; se pide en cada nueva apertura.
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Acceso con clave en el enlace.</p>
+            )}
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 break-all text-xs text-muted-foreground">{url}</code>
               <Button variant="outline" size="icon" title={`Copiar enlace del visor ${id}`} aria-label={`Copiar enlace del visor ${id}`} onClick={async () => {
@@ -873,16 +900,7 @@ function MonitorUrlsCard() {
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["monitor-access-codes"],
-    queryFn: async () => {
-      const { data: rows, error: err } = await supabase
-        .from("monitor_access_codes")
-        .select("monitor_id, access_code");
-      if (err) throw err;
-      return new Map((rows ?? []).map((r) => [r.monitor_id, r.access_code]));
-    },
-  });
+  const { data, isLoading, error } = useNipsMonitores();
 
   const saveMutation = useMutation({
     mutationFn: async ({ id, code }: { id: string; code: string }) => {
